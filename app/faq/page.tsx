@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { tenant } from "@/config/tenant";
-import { vehicle, hourlyRateText, pointToPointRateText } from "@/lib/pricing";
+import { vehicle, hourlyRateText, pointToPointRateText, pricingNotes } from "@/lib/pricing";
 import { buildMetadata } from "@/lib/seo";
 import { JsonLd, faqSchema } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -22,7 +22,7 @@ const FAQ_GROUPS: { heading: string; items: FAQItem[] }[] = [
     items: [
       {
         question: "How is pricing structured?",
-        answer: `Point-to-point trips, including airport transfers, are metered at ${pointToPointRateText}. We don't offer flat fares on direct trips. Hourly / as-directed service in our ${vehicle.name} (up to ${vehicle.capacity} passengers) is ${hourlyRateText}. Call or request a reservation and we'll give you an estimate before your trip.`,
+        answer: `Point-to-point trips, including airport transfers, are metered at ${pointToPointRateText}. We don't offer flat fares on direct trips. Hourly / as-directed service in our ${vehicle.name} (up to ${vehicle.capacity} passengers) is ${hourlyRateText}. ${pricingNotes} Use our online fare estimator or call for an estimate before your trip.`,
       },
       {
         question: "Do prices change based on demand or time of day?",
@@ -32,7 +32,7 @@ const FAQ_GROUPS: { heading: string; items: FAQItem[] }[] = [
       {
         question: "How far in advance do I need to book?",
         answer:
-          "We recommend at least 24 hours' notice to guarantee availability, especially for early-morning airport departures or weekend event dates. Same-day requests are accommodated when possible — call to check.",
+          "We recommend at least 24 hours' notice to secure your preferred time, especially for early-morning airport departures or weekend event dates. Same-day requests are accommodated when possible — call to check.",
       },
       {
         question: "Do you charge for wait time?",

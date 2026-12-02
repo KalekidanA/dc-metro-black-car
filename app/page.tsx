@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { tenant } from "@/config/tenant";
-import { vehicle, hourlyRateText, pointToPointRateText, pointToPointRates, realReviews } from "@/lib/pricing";
+import { vehicle, hourlyRateText, pointToPointRateText, pointToPointRates, pricingNotes, realReviews } from "@/lib/pricing";
 import { buildMetadata } from "@/lib/seo";
 import { JsonLd, faqSchema } from "@/lib/schema";
 import { CallToAction } from "@/components/CallToAction";
@@ -63,7 +63,7 @@ const HOME_FAQS = [
   },
   {
     question: "How much does it cost?",
-    answer: `Point-to-point trips, including airport transfers, are metered: ${pointToPointRateText}. There are no flat fares on direct trips. Hourly / as-directed service in our ${vehicle.name} (up to ${vehicle.capacity} passengers) is ${hourlyRateText}. No surge pricing.`,
+    answer: `Point-to-point trips, including airport transfers, are metered: ${pointToPointRateText}. There are no flat fares on direct trips. Hourly / as-directed service in our ${vehicle.name} (up to ${vehicle.capacity} passengers) is ${hourlyRateText}. ${pricingNotes}`,
   },
   {
     question: "How do I book?",
@@ -185,6 +185,12 @@ export default function HomePage() {
               <p className="mt-3 text-sm text-ivory/70">{vehicle.description}</p>
             </div>
           </div>
+          <p className="mt-6 text-sm text-ivory/60">
+            {pricingNotes}{" "}
+            <Link href="/quote" className="font-semibold text-gold hover:underline">
+              Get a fare estimate &rarr;
+            </Link>
+          </p>
         </div>
       </section>
 

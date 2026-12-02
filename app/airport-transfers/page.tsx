@@ -33,7 +33,7 @@ const AIRPORT_FAQS = [
   {
     question: "How early should I book an airport transfer?",
     answer:
-      "We recommend booking at least 24 hours in advance to guarantee availability, especially for early-morning departures. Same-day requests are accommodated when possible — call to check availability.",
+      "We recommend booking at least 24 hours in advance to secure your preferred time, especially for early-morning departures. Same-day requests are accommodated when possible — call to check availability.",
   },
   {
     question: "What if my flight is delayed or cancelled?",

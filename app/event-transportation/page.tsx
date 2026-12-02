@@ -33,7 +33,7 @@ const FAQS = [
   {
     question: "Can you coordinate multiple pickup times for an event?",
     answer:
-      "Yes, for events with multiple legs (ceremony to reception, hotel to venue, etc.) we build a coordinated schedule in advance so every pickup happens on time without you managing it day-of.",
+      "Yes, for events with multiple legs (ceremony to reception, hotel to venue, etc.) we build a coordinated schedule in advance so each pickup is planned ahead and you aren't managing it day-of.",
   },
   {
     question: "Do you serve venues outside DC proper?",

@@ -10,6 +10,9 @@ const money = (n: number) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`
 /** e.g. "$20 base + $3.25/mile + $0.75/minute, $65 minimum" */
 export const pointToPointRateText = `${money(p2p.baseFare)} base + ${money(p2p.perMile)}/mile + ${money(p2p.perMinute)}/minute, ${money(p2p.minimumFare)} minimum`;
 
+/** Applies to both metered and hourly service. */
+export const pricingNotes = "Tolls are billed at cost, gratuity is optional, and there is no surge pricing.";
+
 /** e.g. "$95/hr with a 2-hour minimum" */
 export const hourlyRateText = `${money(vehicle.hourlyRate)}/hr with a ${vehicle.minimumHours}-hour minimum`;
 

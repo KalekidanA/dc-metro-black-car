@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { tenant } from "@/config/tenant";
-import { vehicle, hourlyRateText, pointToPointRateText } from "@/lib/pricing";
+import { vehicle, hourlyRateText, pointToPointRateText, pricingNotes } from "@/lib/pricing";
 import { buildMetadata } from "@/lib/seo";
 import { JsonLd, serviceSchema, faqSchema } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -89,7 +89,7 @@ export default function Page() {
           </h2>
           <p className="mt-4 max-w-2xl text-ivory/70">
             Billed from pickup to drop-off with a {vehicle.minimumHours}-hour minimum.
-            No surge pricing — the rate you&apos;re quoted is the rate you pay.
+            {pricingNotes}
           </p>
           <div className="mt-10 grid max-w-2xl gap-6">
             <div className="rounded-sm border border-white/10 bg-charcoal p-8">
@@ -147,7 +147,7 @@ export default function Page() {
                 any minimum-hour requirements for that date.
               </li>
               <li>
-                <strong className="text-black">3. Your driver arrives on time</strong> and
+                <strong className="text-black">3. Your driver arrives ahead of your start time</strong> and
                 stays with you for the full reservation, adjusting stops as needed.
               </li>
             </ol>

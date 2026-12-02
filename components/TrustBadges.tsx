@@ -11,7 +11,7 @@ const BADGES = [
   { icon: "badge", label: "Prearranged, Never Surge-Priced" },
   { icon: "shield", label: "Commercially Insured" },
   { icon: "check", label: "Background-Checked Driver" },
-  { icon: "clock", label: "On-Time, Every Time" },
+  { icon: "clock", label: "Flight-Tracked Pickups" },
 ];
 
 export function TrustBadges({ className = "" }: { className?: string }) {

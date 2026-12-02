@@ -12,7 +12,7 @@ const data: AirportDetailData = {
   metaDescription:
     "Black car service to and from Reagan National Airport (DCA). Flight-tracked, meet-and-greet pickups to Georgetown, Capitol Hill, Downtown DC, and beyond.",
   heroDescription:
-    "Reagan National is the closest airport to Downtown DC, which makes it the most time-sensitive one to get right — a black car waiting curbside beats circling for a rideshare pickup every time.",
+    "Reagan National is the closest airport to Downtown DC, which makes it the most time-sensitive one to get right — a black car waiting curbside beats circling the arrivals loop waiting on a rideshare.",
   intro: [
     "DCA sits just across the Potomac from the District, which means drive times into the city are short — but the airport's compact terminals and tightly controlled curbside pickup zones can make ground transportation confusing if you don't know the layout. We do this run daily.",
     "Whether you're headed to a Capitol Hill hearing straight off the jet bridge or arriving for a Georgetown dinner reservation, your reservation includes flight tracking, so a delayed inbound flight doesn't cost you your pickup slot.",

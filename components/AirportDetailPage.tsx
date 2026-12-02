@@ -120,7 +120,7 @@ export function AirportDetailPage({ data }: { data: AirportDetailData }) {
             Book your {data.code} transfer
           </h2>
           <p className="mt-4 text-ivory/70">
-            Reserve now for guaranteed availability, or call for same-day pickups.
+            Reserve ahead to secure your pickup time, or call about same-day pickups.
           </p>
           <CallToAction className="mt-8" align="center" />
         </div>

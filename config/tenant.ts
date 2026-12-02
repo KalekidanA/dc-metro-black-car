@@ -266,7 +266,7 @@ export const tenant: Tenant = {
       isPlaceholder: true,
       author: "Placeholder — Client Name",
       rating: 5,
-      text: "PLACEHOLDER TESTIMONIAL — replace with a real client review before launch. Example tone: \"Use this service for every client visit now — always on time, always professional, car is spotless.\"",
+      text: "PLACEHOLDER TESTIMONIAL — replace with a real client review before launch. Example tone: \"Use this service for every client visit now — professional driver, spotless car.\"",
       source: "Google (placeholder)",
     },
     {
