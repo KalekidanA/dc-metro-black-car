@@ -12,7 +12,7 @@ const PATH = "/faq";
 
 export const metadata: Metadata = buildMetadata({
   title: "Frequently Asked Questions",
-  description: `Pricing, service area, licensing, and booking policies for ${tenant.businessName}, a prearranged black car service in Washington, DC and Northern Virginia.`,
+  description: `Pricing, service area, safety, and booking policies for ${tenant.businessName}, a prearranged black car service in Washington, DC and Northern Virginia.`,
   path: PATH,
 });
 
@@ -52,7 +52,7 @@ const FAQ_GROUPS: { heading: string; items: FAQItem[] }[] = [
       {
         question: "What areas do you serve?",
         answer:
-          "All of Washington, DC, plus nearby Northern Virginia (Arlington, Alexandria, Tysons, McLean). We're licensed for DC and Virginia only — Maryland is not currently served. See our full service area page for neighborhood-level detail.",
+          "All of Washington, DC, plus nearby Northern Virginia (Arlington, Alexandria, Tysons, McLean). We serve DC and Virginia only — Maryland is not currently served. See our full service area page for neighborhood-level detail.",
       },
       {
         question: "Which airports do you serve?",
@@ -67,20 +67,20 @@ const FAQ_GROUPS: { heading: string; items: FAQItem[] }[] = [
     ],
   },
   {
-    heading: "Licensing & Safety",
+    heading: "Safety",
     items: [
       {
-        question: "Are you licensed and insured?",
+        question: "Are you insured?",
         answer: tenant.operator.insuranceStatement,
       },
       {
         question: "Is this a taxi or rideshare service?",
-        answer: tenant.legal.dfhvStatement,
+        answer: tenant.legal.serviceStatement,
       },
       {
         question: "Is the driver background-checked?",
         answer:
-          `Yes. Every driver operating under ${tenant.businessName} is background-checked and licensed as a black car / luxury sedan operator in both DC and Virginia.`,
+          `Yes. Every driver operating under ${tenant.businessName} is background-checked and professionally trained.`,
       },
     ],
   },
@@ -117,7 +117,7 @@ export default function Page() {
       <PageHero
         eyebrow="Frequently Asked Questions"
         title="Everything you need to know before booking"
-        description="Pricing, service area, licensing, and policies — straight answers before you book."
+        description="Pricing, service area, safety, and policies — straight answers before you book."
       />
 
       <section className="bg-white">

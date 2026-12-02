@@ -12,7 +12,7 @@ const PATH = "/service-area";
 export const metadata: Metadata = buildMetadata({
   title: "Service Area — Black Car Service Across Washington, DC & Northern Virginia",
   description:
-    `${tenant.businessName} covers all of Washington, DC plus Northern Virginia — Georgetown, Capitol Hill, Arlington, Alexandria, Tysons, McLean, and more. Licensed for DC and Virginia only.`,
+    `${tenant.businessName} covers all of Washington, DC plus Northern Virginia — Georgetown, Capitol Hill, Arlington, Alexandria, Tysons, McLean, and more. DC and Virginia only.`,
   path: PATH,
 });
 
@@ -147,7 +147,7 @@ export default function Page() {
           </h2>
           <p className="mt-4 max-w-2xl text-ivory/70">
             Our service extends beyond the District into Northern Virginia, where many
-            clients live and work. We&apos;re licensed to operate in DC and Virginia
+            clients live and work. We serve DC and Virginia
             only — Maryland pickups and drop-offs are not currently available.
           </p>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

@@ -86,8 +86,6 @@ export type Tenant = {
   operator: {
     bio: string;
     yearsExperience: number;
-    /** One entry per licensing jurisdiction the operator is authorized in. */
-    licenses: { jurisdiction: string; licenseType: string }[];
     insuranceStatement: string;
     credentials: string[];
   };
@@ -139,6 +137,13 @@ export type Tenant = {
    */
   reviews: Review[];
 
+  /**
+   * Home-page photo carousel: the Lyriq around the DC metro area. Drop photos
+   * into /public/images/gallery/ and set `image` to the path (e.g.
+   * "/images/gallery/lyriq-georgetown.jpg"). null shows a labeled placeholder.
+   */
+  gallery: { image: string | null; alt: string; caption: string }[];
+
   social: {
     facebook?: string;
     instagram?: string;
@@ -147,8 +152,8 @@ export type Tenant = {
   };
 
   legal: {
-    dfhvStatement: string;
-    disclaimer: string;
+    /** Operator-of-record + "prearranged, not a taxi/app" statement (footer, FAQ, About). */
+    serviceStatement: string;
   };
 
   site: {
@@ -181,7 +186,7 @@ export const tenant: Tenant = {
 
   serviceArea: {
     summary:
-      "Prearranged black car service throughout Washington, DC and Northern Virginia, with same-day airport transfers to Reagan National (DCA) and Dulles (IAD). Licensed for DC and Virginia only — Maryland service is not currently offered.",
+      "Prearranged black car service throughout Washington, DC and Northern Virginia, with same-day airport transfers to Reagan National (DCA) and Dulles (IAD). Serving DC and Virginia only — Maryland service is not currently offered.",
     airports: [
       { code: "DCA", name: "Ronald Reagan Washington National Airport", slug: "reagan-dca" },
       { code: "IAD", name: "Washington Dulles International Airport", slug: "dulles-iad" },
@@ -208,20 +213,9 @@ export const tenant: Tenant = {
     bio:
       "I've driven professionally in the Washington, DC and Northern Virginia market for over six years, including as a top-rated Uber Black driver, and I built DC Metro Black Car to give clients the reliability of a prearranged, professional car service without the unpredictability of app-dispatched rides. I know DC and Northern Virginia traffic patterns, embassy and government building access procedures, and the fastest routes to Reagan National and Dulles at any hour.",
     yearsExperience: 6,
-    licenses: [
-      {
-        jurisdiction: "Washington, DC",
-        licenseType: "DFHV-licensed Black Car / Luxury Sedan Operator",
-      },
-      {
-        jurisdiction: "Virginia",
-        licenseType: "Virginia-licensed for-hire vehicle operator",
-      },
-    ],
     insuranceStatement:
-      "Fully licensed and commercially insured in accordance with DC Department of For-Hire Vehicles (DFHV) and Virginia for-hire vehicle requirements for prearranged luxury sedan service.",
+      "Yes. The vehicle is commercially insured for prearranged black car service, and every driver is background-checked.",
     credentials: [
-      "Licensed in DC & Virginia",
       "Commercially insured vehicle",
       "Background-checked driver",
       "Defensive driving trained",
@@ -284,15 +278,22 @@ export const tenant: Tenant = {
     },
   ],
 
+  gallery: [
+    { image: null, alt: "Cadillac Lyriq near the Lincoln Memorial", caption: "National Mall" },
+    { image: null, alt: "Cadillac Lyriq on the Georgetown waterfront", caption: "Georgetown" },
+    { image: null, alt: "Cadillac Lyriq with the U.S. Capitol in the background", caption: "Capitol Hill" },
+    { image: null, alt: "Cadillac Lyriq at The Wharf", caption: "The Wharf" },
+    { image: null, alt: "Cadillac Lyriq in Old Town Alexandria", caption: "Old Town Alexandria" },
+    { image: null, alt: "Cadillac Lyriq at Reagan National Airport arrivals", caption: "Reagan National (DCA)" },
+  ],
+
   social: {
     googleBusinessProfileUrl: undefined,
   },
 
   legal: {
-    dfhvStatement:
-      "DC Metro Black Car is operated by Amariah LLC (Amariah Black Car) as a prearranged, licensed black car / limousine-style service — regulated by the DC Department of For-Hire Vehicles (DFHV) for DC-based trips, and separately licensed to operate in Virginia. This is not a taxi or street-hail service and does not use app-based on-demand dispatch — all rides are scheduled in advance by phone or online request. Service is currently limited to DC and Virginia; Maryland is not served.",
-    disclaimer:
-      "License and insurance documents are available to view in person on request. Point-to-point trips are metered at $20 base + $3.25/mile + $0.75/minute with a $65 minimum fare; there are no flat fares on direct trips. Hourly service is billed from pickup to drop-off at $95/hr with a 2-hour minimum.",
+    serviceStatement:
+      "DC Metro Black Car is operated by Amariah LLC (Amariah Black Car) as a prearranged black car service. This is not a taxi or street-hail service and does not use app-based on-demand dispatch — all rides are scheduled in advance by phone or online request. Service is currently limited to DC and Virginia; Maryland is not served.",
   },
 
   site: {

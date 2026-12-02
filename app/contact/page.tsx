@@ -59,7 +59,7 @@ export default function Page() {
 
             <div className="mt-8 border-t border-black/10 pt-6">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-black/60">
-                Licensed &amp; Insured
+                Our Standards
               </h3>
               <ul className="mt-2 space-y-1 text-sm text-black/70">
                 {tenant.operator.credentials.map((c) => (

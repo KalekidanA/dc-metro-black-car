@@ -9,11 +9,12 @@ import { TrustBadges } from "@/components/TrustBadges";
 import { Testimonials } from "@/components/Testimonials";
 import { FAQAccordion } from "@/components/FAQAccordion";
 import { ImagePlaceholder } from "@/components/ImagePlaceholder";
+import { PhotoCarousel } from "@/components/PhotoCarousel";
 import { PhoneLink } from "@/components/PhoneLink";
 
 export const metadata: Metadata = buildMetadata({
   title: `${tenant.tagline} | Airport, Corporate & Hourly Car Service`,
-  description: `${tenant.businessName} provides prearranged black car service in Washington, DC and Northern Virginia — airport transfers to DCA & IAD, corporate travel, hourly charters, and event transportation. Licensed, insured, background-checked.`,
+  description: `${tenant.businessName} provides prearranged black car service in Washington, DC and Northern Virginia — airport transfers to DCA & IAD, corporate travel, hourly charters, and event transportation. Insured, background-checked, never surge-priced.`,
   path: "/",
 });
 
@@ -48,12 +49,12 @@ const HOME_FAQS = [
   {
     question: "Is this a taxi or rideshare app?",
     answer:
-      `No. ${tenant.businessName} is a prearranged, licensed black car service — every ride is scheduled in advance by phone or through our contact form, not hailed on the street or dispatched through an on-demand app. This is a licensed black car / limousine model, built for reliability and professionalism.`,
+      `No. ${tenant.businessName} is a prearranged black car service — every ride is scheduled in advance by phone or through our contact form, not hailed on the street or dispatched through an on-demand app. This is a black car / limousine model, built for reliability and professionalism.`,
   },
   {
     question: "What areas do you serve?",
     answer:
-      "We're based in Washington, DC and serve the entire District plus nearby Northern Virginia, including Arlington, Alexandria, Tysons, and McLean. We're licensed for DC and Virginia only — Maryland is not currently served. See our full service area page for a neighborhood-by-neighborhood breakdown.",
+      "We're based in Washington, DC and serve the entire District plus nearby Northern Virginia, including Arlington, Alexandria, Tysons, and McLean. We serve DC and Virginia only — Maryland is not currently served. See our full service area page for a neighborhood-by-neighborhood breakdown.",
   },
   {
     question: "Which airports do you cover?",
@@ -87,19 +88,15 @@ export default function HomePage() {
             </h1>
             <p className="mt-6 max-w-xl text-lg text-ivory/75">
               Prearranged, professional transportation for airport transfers, corporate
-              travel, and special occasions — licensed, insured, and driven by a
-              background-checked DC &amp; Virginia operator who knows this region.
+              travel, and special occasions — insured and driven by a
+              background-checked local professional who knows this region.
             </p>
             <CallToAction className="mt-8" />
             <p className="mt-6 text-xs uppercase tracking-wide text-ivory/50">
               {tenant.operator.credentials.slice(0, 3).join(" · ")}
             </p>
           </div>
-          <ImagePlaceholder
-            label="Cadillac Lyriq, DC monument backdrop"
-            aspect="aspect-[4/3]"
-            className="border-white/15 bg-charcoal text-ivory [&_svg]:text-ivory/30 [&_span]:text-ivory/40"
-          />
+          <PhotoCarousel slides={tenant.gallery} />
         </div>
       </section>
 
@@ -188,7 +185,6 @@ export default function HomePage() {
               <p className="mt-3 text-sm text-ivory/70">{vehicle.description}</p>
             </div>
           </div>
-          <p className="mt-6 text-xs text-ivory/40">{tenant.legal.disclaimer}</p>
         </div>
       </section>
 
@@ -240,7 +236,7 @@ export default function HomePage() {
               Who You&apos;re Riding With
             </p>
             <h2 className="font-display mt-3 text-3xl font-semibold sm:text-4xl">
-              A licensed DC &amp; Virginia operator, not a rotating cast of app drivers
+              One dedicated local driver, not a rotating cast of app drivers
             </h2>
             <p className="mt-4 text-black/70">{tenant.operator.bio}</p>
             <ul className="mt-6 space-y-2 text-sm text-black/70">

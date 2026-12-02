@@ -10,10 +10,14 @@ import type { NextConfig } from "next";
 const repoName = "dc-metro-black-car";
 const isGithubPages = process.env.GITHUB_PAGES === "true";
 
+const basePath = isGithubPages ? `/${repoName}` : "";
+
 const nextConfig: NextConfig = {
   output: "export",
+  // Exposed so lib/asset.ts can prefix next/image src paths with basePath.
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
   trailingSlash: true,
-  basePath: isGithubPages ? `/${repoName}` : "",
+  basePath,
   assetPrefix: isGithubPages ? `/${repoName}/` : "",
   images: {
     unoptimized: true,

@@ -1,14 +1,14 @@
 import { tenant } from "@/config/tenant";
 
 const ICONS: Record<string, string> = {
-  license: "M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4Z",
+  badge: "M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4Z",
   shield: "M12 2 4 5v6c0 5 3.4 8.9 8 11 4.6-2.1 8-6 8-11V5l-8-3Z",
   check: "m5 13 4 4L19 7",
   clock: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-16v6l4 2",
 };
 
 const BADGES = [
-  { icon: "license", label: "Licensed in DC & Virginia" },
+  { icon: "badge", label: "Prearranged, Never Surge-Priced" },
   { icon: "shield", label: "Commercially Insured" },
   { icon: "check", label: "Background-Checked Driver" },
   { icon: "clock", label: "On-Time, Every Time" },

@@ -38,7 +38,7 @@ const FAQS = [
   {
     question: "Do you serve venues outside DC proper?",
     answer:
-      "Yes, we cover event venues throughout DC as well as nearby Northern Virginia — see our service area page for the full coverage list. We're licensed for DC and Virginia only; Maryland venues aren't currently available.",
+      "Yes, we cover event venues throughout DC as well as nearby Northern Virginia — see our service area page for the full coverage list. We serve DC and Virginia only; Maryland venues aren't currently available.",
   },
 ];
 

@@ -61,7 +61,7 @@ export function Footer() {
 
         <div>
           <h3 className="text-sm font-semibold uppercase tracking-wide text-gold">
-            Licensed &amp; Insured
+            Our Standards
           </h3>
           <ul className="mt-4 space-y-2 text-sm text-ivory/70">
             {tenant.operator.credentials.map((c) => (
@@ -76,7 +76,7 @@ export function Footer() {
           <p>
             &copy; {new Date().getFullYear()} {tenant.businessName}. All rights reserved.
           </p>
-          <p>{tenant.legal.dfhvStatement}</p>
+          <p>{tenant.legal.serviceStatement}</p>
         </div>
       </div>
     </footer>
