@@ -166,8 +166,8 @@ export const tenant: Tenant = {
   tagline: "Reliable Black Car Service in Washington, DC",
 
   phone: {
-    number: "+12025550142",
-    display: "(202) 555-0142",
+    number: "+15712901541",
+    display: "(571) 290-1541",
   },
 
   email: "amariahva@gmail.com",
