@@ -16,10 +16,17 @@ Read this whole file before any work in this repo. Read AGENTS.md first (this Ne
 - These rules are legal requirements. Do not change them. Do not publish license or permit details anywhere on the site (Kal shows them to customers in person on request).
 - Allowed: trips within DC, within Virginia, and between DC and Virginia.
 - Not allowed: pickups in Maryland (including BWI). Maryland drop-offs: "we'll confirm availability", never promised.
-- Pricing must be time-and-distance or hourly, never flat fares (this is what keeps cross-border trips inside the WMATC taxicab exemption):
-  - Metered: $20 base + $3.25 per mile + $0.75 per minute, $65 minimum.
-  - Hourly ("as directed"): $95 per hour, 2-hour minimum.
+- Pricing must be time-and-distance or hourly, never flat fares (this is what keeps cross-border trips inside the WMATC taxicab exemption). Point-to-point rides booked ahead are priced by distance and time. Source of truth: the "Rates" tab of the Rate Card & Quote Calculator sheet (https://claude.ai/artifact/EuUY654YzNQtpKYsys5QqX). Every number below lives in one config object (`tenant.pricing` in `config/tenant.ts`) so it can change in one place:
+  - Metered (point-to-point): $15 base + $0.90 per driving minute + a per-mile rate set by trip length: trips of 70 miles or less pay $2.85 for every mile; trips over 70 miles pay $2.00 for every mile (the whole trip, not only the miles past 70). For trips over 70 miles the time charge is capped at $106.50. Minimum $75 for base + miles + time, before fees.
+  - Formula (point-to-point): total = max(base + miles × mileRate + timeCharge, $75) + airport fee + reserved wait + early/late fee + tolls + wait charge. mileRate = $2.85 if miles ≤ 70, else $2.00. timeCharge = minutes × $0.90, capped at $106.50 when miles > 70. Miles and minutes come from the maps API for the actual pickup and drop-off addresses, so every quote is location-specific.
+  - Reserved wait: optional $20 when the rider books the driver to wait up to 30 min (e.g. greet at arrivals); those 30 minutes are free, then $0.90/min. Without it, standard pickups get 10 free minutes. Never on hourly bookings. The quote form needs a "Reserve wait (+$20)" toggle.
+  - Hourly ("as directed"): $95 per hour, 2-hour minimum, billed for the hours booked. Minutes past the booked hours are billed at $0.90 per minute. Includes 20 miles per booked hour; extra miles $3.00 each.
+  - Wait: standard pickups get 10 free minutes from the booked pickup time (30 with a reserved wait). If the rider asks the driver to keep waiting, $0.90 per minute after the free minutes (point-to-point only; on hourly bookings the clock is already running). No-show or cancellation after the 10 free minutes: charge 80% of the quoted fare.
+  - Airport fee: flat $20 on any airport pickup or drop-off (DCA, IAD).
+  - Early/late fee: $15 for trips starting between midnight and 5 AM.
   - Tolls billed at cost; gratuity optional; no surge pricing.
+  - Over 70 miles: show "Long distance: we'll confirm" and don't instantly book. Over 220 miles (EV range guardrail; New York is out): "Outside our service radius", no booking.
+  - Test cases (must match exactly; encoded in `lib/fare.test.ts`): Old Town→DCA drop-off 5 mi/12 min = $95.00; DCA→Old Town pickup 5 mi/12 min, reserved wait, rider 40 min late = $124.00; Conrad DC→DCA 5 mi/15 min = $95.00; Conrad DC→Arlington 4 mi/12 min = $75.00; downtown DC→Dulles drop-off 27 mi/45 min = $152.45; Dulles→Tysons pickup 12 mi/20 min, reserved wait, rider 50 min late = $133.00; Old Town→DCA at 4:30 AM = $110.00; hourly 3 h/45 mi = $285.00; hourly 2 h/55 mi, 15 min over = $248.50; Alexandria→Richmond 105 mi/120 min = $331.50; DC→Philadelphia 139 mi/150 min = $399.50; DC→NYC 228 mi = "Outside our service radius". No-show on the Old Town→DCA trip = $76.00 (80% of the fare, excluding wait charges).
 - Never write guarantees or promises ("guaranteed", "always on time", "every time").
 
 ## 3. Architecture rule: code does the math, agents do the growth
@@ -49,21 +56,17 @@ Read this whole file before any work in this repo. Read AGENTS.md first (this Ne
 Done:
 
 1. **Fleet:** one vehicle only (the Lyriq, up to 4 passengers, $95/hr, 2-hour minimum). `site.priceRange` updated.
-2. **Pricing copy:** metered + hourly rates from section 2 on home, FAQ, hourly and airport pages. No flat fares.
-3. **Reviews:** Testimonials section and `aggregateRating` render only once non-placeholder reviews exist in `config/tenant.ts`.
-4. **License details removed** from the site; the legal statement lives in `tenant.legal.serviceStatement`.
+2. **Reviews:** Testimonials section and `aggregateRating` render only once non-placeholder reviews exist in `config/tenant.ts`.
+3. **License details removed** from the site.
+4. **Legal text:** `tenant.legal.serviceStatement` (formerly `dfhvStatement`) no longer says "does not use app-based dispatch"; keeps "prearranged, not a street-hail service".
+5. **Quote page `/quote`** (first version): address autocomplete (Google Places API (New) + Routes API, client-side, key in `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` / GitHub secret `GOOGLE_MAPS_API_KEY`), Metered/Hourly switch, Maryland pickup block, Maryland drop-off "we'll confirm", "Request this ride" via `lib/lead.ts` (Formspree endpoint or mailto to amariahva@gmail.com), linked from header, sticky bar and airport pages.
 
-Now:
+Now (rate card update):
 
-5. **Quote page `/quote`:**
-   - Pickup and drop-off inputs with address autocomplete, plus a "Metered" / "Hourly" switch.
-   - Driving miles and minutes from a maps API (key in an environment variable, restricted to the site's domain). This is a static GitHub Pages site, so call the API client-side, or ASK before adding a host with server functions.
-   - Fare is computed in code (formula in one small `lib/fare.ts` with unit tests), shown as "Estimated fare. Final fare is metered on actual miles and minutes; tolls at cost; gratuity optional."
-   - Block Maryland pickups with a polite message; flag Maryland drop-offs as "we'll confirm".
-   - "Request this ride" sends the trip details through the existing contact-form path (`tenant.booking.leadFormEndpoint`, or the mailto fallback) to amariahva@gmail.com.
-   - Link to /quote from the header, the sticky call area and the airport pages.
-6. **Legal text:** reword `tenant.legal.serviceStatement` so it no longer says the service "does not use app-based dispatch" (a booking app is coming). Keep "prearranged, not a street-hail service".
-7. Run `npx tsc --noEmit` and `npm run lint` after each task. Note that `npm run build` may fail in sandboxes that can't reach Google Fonts; GitHub Actions builds it fine.
+1. **Fare engine:** `lib/fare.ts` implements every rule in section 2 from `tenant.pricing`, with all section 2 test cases as unit tests (`npm test`).
+2. **Pricing copy:** metered + hourly + fee rates from section 2 everywhere (home, FAQ, hourly page, airport pages, structured data). No flat fares anywhere.
+3. **Quote page:** pickup date and time (applies the midnight–5 AM fee); "Reserve wait (+$20, driver waits up to 30 min)" toggle; auto-detect DCA or Dulles (IAD) pickup or drop-off and add the $20 airport fee; breakdown shows distance and time, airport fee, reserved wait, early/late fee, total; over 70 miles "Long distance: we'll confirm"; over 220 miles "Outside our service radius", no booking. Shown as "Estimated fare. Final fare is metered on actual miles and minutes; tolls at cost; gratuity optional."
+4. Run `npx tsc --noEmit`, `npm run lint` and `npm test` after each task. Note that `npm run build` may fail in sandboxes that can't reach Google Fonts; GitHub Actions builds it fine.
 
 ## 6. Future app (plan only; ASK before starting)
 
