@@ -15,7 +15,7 @@ const PATH = "/airport-transfers";
 export const metadata: Metadata = buildMetadata({
   title: "DC Airport Transfers — DCA & Dulles (IAD) Black Car Service",
   description:
-    "Licensed black car airport transfers in Washington, DC and Northern Virginia. Flight-tracked pickups at Reagan National (DCA) and Dulles (IAD) with meet-and-greet service and flat, quoted rates.",
+    "Licensed black car airport transfers in Washington, DC and Northern Virginia. Flight-tracked pickups at Reagan National (DCA) and Dulles (IAD) with meet-and-greet service and transparent metered rates.",
   path: PATH,
 });
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { tenant } from "@/config/tenant";
+import { vehicle, hourlyRateText, pointToPointRateText } from "@/lib/pricing";
 import { buildMetadata } from "@/lib/seo";
 import { JsonLd, serviceSchema, faqSchema } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -13,19 +14,18 @@ const PATH = "/hourly-as-directed";
 
 export const metadata: Metadata = buildMetadata({
   title: "Hourly Car Service Washington DC — As-Directed & Multi-Stop Charters",
-  description: `Book a black car and driver by the hour in Washington, DC and Northern Virginia. $${tenant.fleet.vehicleTypes[0].hourlyRate}/hr sedan, $${tenant.fleet.vehicleTypes[1].hourlyRate}/hr SUV. Ideal for multi-stop meetings, client visits, and flexible point-to-point days.`,
+  description: `Book a chauffeured ${vehicle.name} by the hour in Washington, DC and Northern Virginia — ${hourlyRateText}. Ideal for multi-stop meetings, client visits, and flexible days around the city.`,
   path: PATH,
 });
 
 const FAQS = [
   {
     question: "How does hourly / as-directed billing work?",
-    answer: `You reserve the vehicle and driver for a block of time, billed hourly: $${tenant.fleet.vehicleTypes[0].hourlyRate}/hr for the ${tenant.fleet.vehicleTypes[0].name} (up to ${tenant.fleet.vehicleTypes[0].capacity} passengers) or $${tenant.fleet.vehicleTypes[1].hourlyRate}/hr for the ${tenant.fleet.vehicleTypes[1].name} (up to ${tenant.fleet.vehicleTypes[1].capacity} passengers). A minimum booking period applies. Your driver stays with you and the vehicle for the full reservation.`,
+    answer: `You reserve the ${vehicle.name} (up to ${vehicle.capacity} passengers) and driver for a block of time, billed at ${hourlyRateText}. Your driver stays with you and the vehicle for the full reservation. For a single direct trip, metered point-to-point pricing (${pointToPointRateText}) is usually the better fit.`,
   },
   {
     question: "What's the minimum booking time?",
-    answer:
-      "Hourly bookings typically require a minimum reservation window; call us with your planned itinerary and we'll confirm the exact minimum for your date.",
+    answer: `Hourly bookings have a ${vehicle.minimumHours}-hour minimum. Time beyond the minimum is billed at $${vehicle.hourlyRate}/hr.`,
   },
   {
     question: "Can I make stops that weren't planned when I booked?",
@@ -88,26 +88,23 @@ export default function Page() {
             Hourly rates
           </h2>
           <p className="mt-4 max-w-2xl text-ivory/70">
-            Billed from pickup to drop-off, with a minimum booking period confirmed
-            when you reserve. No surge pricing — the rate you&apos;re quoted is the
-            rate you pay.
+            Billed from pickup to drop-off with a {vehicle.minimumHours}-hour minimum.
+            No surge pricing — the rate you&apos;re quoted is the rate you pay.
           </p>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2">
-            {tenant.fleet.vehicleTypes.map((vehicle) => (
-              <div key={vehicle.name} className="rounded-sm border border-white/10 bg-charcoal p-8">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="font-display text-xl font-semibold">{vehicle.name}</h3>
-                  <p className="font-display text-3xl font-semibold text-gold">
-                    ${vehicle.hourlyRate}
-                    <span className="text-sm font-sans font-normal text-ivory/50">/hr</span>
-                  </p>
-                </div>
-                <p className="mt-2 text-sm font-semibold uppercase tracking-wide text-ivory/50">
-                  Up to {vehicle.capacity} passengers
+          <div className="mt-10 grid max-w-2xl gap-6">
+            <div className="rounded-sm border border-white/10 bg-charcoal p-8">
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 className="font-display text-xl font-semibold">{vehicle.name}</h3>
+                <p className="font-display text-3xl font-semibold text-gold">
+                  ${vehicle.hourlyRate}
+                  <span className="text-sm font-sans font-normal text-ivory/50">/hr</span>
                 </p>
-                <p className="mt-3 text-sm text-ivory/70">{vehicle.description}</p>
               </div>
-            ))}
+              <p className="mt-2 text-sm font-semibold uppercase tracking-wide text-ivory/50">
+                Up to {vehicle.capacity} passengers
+              </p>
+              <p className="mt-3 text-sm text-ivory/70">{vehicle.description}</p>
+            </div>
           </div>
         </div>
       </section>

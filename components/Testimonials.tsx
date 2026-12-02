@@ -1,4 +1,4 @@
-import { tenant } from "@/config/tenant";
+import { realReviews } from "@/lib/pricing";
 
 function Stars({ rating }: { rating: number }) {
   return (
@@ -24,7 +24,7 @@ export function Testimonials({ className = "" }: { className?: string }) {
   return (
     <div className={className}>
       <div className="grid gap-6 sm:grid-cols-3">
-        {tenant.reviews.map((review, i) => (
+        {realReviews.map((review, i) => (
           <figure
             key={i}
             className="flex flex-col gap-3 rounded-sm border border-black/10 bg-white p-6 shadow-sm"

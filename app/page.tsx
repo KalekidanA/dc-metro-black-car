@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { tenant } from "@/config/tenant";
+import { vehicle, hourlyRateText, pointToPointRateText, pointToPointRates, realReviews } from "@/lib/pricing";
 import { buildMetadata } from "@/lib/seo";
 import { JsonLd, faqSchema } from "@/lib/schema";
 import { CallToAction } from "@/components/CallToAction";
@@ -61,7 +62,7 @@ const HOME_FAQS = [
   },
   {
     question: "How much does it cost?",
-    answer: `We bill hourly: $${tenant.fleet.vehicleTypes[0].hourlyRate}/hr for our ${tenant.fleet.vehicleTypes[0].name} (up to ${tenant.fleet.vehicleTypes[0].capacity} passengers) and $${tenant.fleet.vehicleTypes[1].hourlyRate}/hr for our ${tenant.fleet.vehicleTypes[1].name} (up to ${tenant.fleet.vehicleTypes[1].capacity} passengers). Call for a quote on your specific trip.`,
+    answer: `Point-to-point trips, including airport transfers, are metered: ${pointToPointRateText}. There are no flat fares on direct trips. Hourly / as-directed service in our ${vehicle.name} (up to ${vehicle.capacity} passengers) is ${hourlyRateText}. No surge pricing.`,
   },
   {
     question: "How do I book?",
@@ -95,7 +96,7 @@ export default function HomePage() {
             </p>
           </div>
           <ImagePlaceholder
-            label="Executive black sedan, DC monument backdrop"
+            label="Cadillac Lyriq, DC monument backdrop"
             aspect="aspect-[4/3]"
             className="border-white/15 bg-charcoal text-ivory [&_svg]:text-ivory/30 [&_span]:text-ivory/40"
           />
@@ -151,32 +152,41 @@ export default function HomePage() {
               Pricing
             </p>
             <h2 className="font-display mt-3 text-3xl font-semibold sm:text-4xl">
-              Simple, transparent hourly rates
+              Simple, transparent rates
             </h2>
             <p className="mt-4 text-ivory/70">
-              No surge pricing, no hidden fees — just a flat hourly rate by vehicle
-              type. Call for a quote on your specific trip.
+              No surge pricing, no hidden fees. Direct trips are metered by distance
+              and time; hourly charters are billed by the hour.
             </p>
           </div>
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
-            {tenant.fleet.vehicleTypes.map((vehicle) => (
-              <div
-                key={vehicle.name}
-                className="rounded-sm border border-white/10 bg-charcoal p-8"
-              >
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="font-display text-xl font-semibold">{vehicle.name}</h3>
-                  <p className="font-display text-3xl font-semibold text-gold">
-                    ${vehicle.hourlyRate}
-                    <span className="text-sm font-sans font-normal text-ivory/50">/hr</span>
-                  </p>
-                </div>
-                <p className="mt-2 text-sm font-semibold uppercase tracking-wide text-ivory/50">
-                  Up to {vehicle.capacity} passengers
+            <div className="rounded-sm border border-white/10 bg-charcoal p-8">
+              <h3 className="font-display text-xl font-semibold">Point-to-Point &amp; Airport</h3>
+              <p className="mt-2 text-sm font-semibold uppercase tracking-wide text-ivory/50">
+                Metered — no flat fares
+              </p>
+              <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3">
+                {pointToPointRates.map((r) => (
+                  <div key={r.label}>
+                    <dt className="text-xs uppercase tracking-wide text-ivory/50">{r.label}</dt>
+                    <dd className="font-display text-2xl font-semibold text-gold">{r.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="rounded-sm border border-white/10 bg-charcoal p-8">
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 className="font-display text-xl font-semibold">Hourly / As-Directed</h3>
+                <p className="font-display text-3xl font-semibold text-gold">
+                  ${vehicle.hourlyRate}
+                  <span className="text-sm font-sans font-normal text-ivory/50">/hr</span>
                 </p>
-                <p className="mt-3 text-sm text-ivory/70">{vehicle.description}</p>
               </div>
-            ))}
+              <p className="mt-2 text-sm font-semibold uppercase tracking-wide text-ivory/50">
+                {vehicle.minimumHours}-hour minimum · {vehicle.name} · Up to {vehicle.capacity} passengers
+              </p>
+              <p className="mt-3 text-sm text-ivory/70">{vehicle.description}</p>
+            </div>
           </div>
           <p className="mt-6 text-xs text-ivory/40">{tenant.legal.disclaimer}</p>
         </div>
@@ -260,20 +270,22 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section className="bg-ivory">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">
-              Client Feedback
-            </p>
-            <h2 className="font-display mt-3 text-3xl font-semibold sm:text-4xl">
-              What riders say
-            </h2>
+      {/* Testimonials — hidden until real (non-placeholder) reviews exist */}
+      {realReviews.length > 0 && (
+        <section className="bg-ivory">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">
+                Client Feedback
+              </p>
+              <h2 className="font-display mt-3 text-3xl font-semibold sm:text-4xl">
+                What riders say
+              </h2>
+            </div>
+            <Testimonials className="mt-10" />
           </div>
-          <Testimonials className="mt-10" />
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* FAQ preview */}
       <section className="bg-white">

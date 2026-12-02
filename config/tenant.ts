@@ -115,11 +115,28 @@ export type Tenant = {
       name: string;
       capacity: number;
       hourlyRate: number;
+      /** Minimum billable hours for hourly / as-directed bookings. */
+      minimumHours: number;
       description: string;
       imagePlaceholder: string;
     }[];
   };
 
+  pricing: {
+    /** Metered pricing for direct point-to-point trips (incl. airport runs). No flat fares. */
+    pointToPoint: {
+      baseFare: number;
+      perMile: number;
+      perMinute: number;
+      minimumFare: number;
+    };
+  };
+
+  /**
+   * Only reviews with isPlaceholder: false are rendered on the site or used
+   * for the JSON-LD aggregateRating. While every review is a placeholder, the
+   * Testimonials section and aggregateRating are hidden automatically.
+   */
   reviews: Review[];
 
   social: {
@@ -136,7 +153,7 @@ export type Tenant = {
 
   site: {
     domain: string;
-    /** Used for JSON-LD priceRange; kept in sync with fleet.vehicleTypes hourly rates. */
+    /** Used for JSON-LD priceRange; keep in sync with fleet.vehicleTypes hourly rate. */
     priceRange: string;
     /** GA4 Measurement ID placeholder — drop in your own, e.g. "G-XXXXXXXXXX". Leave null to disable. */
     gaMeasurementId: string | null;
@@ -225,22 +242,24 @@ export const tenant: Tenant = {
   fleet: {
     vehicleTypes: [
       {
-        name: "Black Car",
+        name: "2024 Cadillac Lyriq",
         capacity: 4,
-        hourlyRate: 80,
+        hourlyRate: 95,
+        minimumHours: 2,
         description:
-          "Black, late-model executive sedan seating up to 4 passengers — the standard for airport runs and business travel.",
-        imagePlaceholder: "/images/fleet/executive-sedan-placeholder.jpg",
-      },
-      {
-        name: "Black SUV",
-        capacity: 6,
-        hourlyRate: 110,
-        description:
-          "Black SUV seating up to 6 passengers with extra luggage capacity — built for group airport transfers, hourly charters, and events.",
-        imagePlaceholder: "/images/fleet/luxury-suv-placeholder.jpg",
+          "All-electric Cadillac Lyriq luxury SUV seating up to 4 passengers — quiet, smooth, and spacious for airport runs, business travel, and hourly charters.",
+        imagePlaceholder: "/images/fleet/cadillac-lyriq-placeholder.jpg",
       },
     ],
+  },
+
+  pricing: {
+    pointToPoint: {
+      baseFare: 20,
+      perMile: 3.25,
+      perMinute: 0.75,
+      minimumFare: 65,
+    },
   },
 
   reviews: [
@@ -275,13 +294,13 @@ export const tenant: Tenant = {
     dfhvStatement:
       "DC Metro Black Car is operated by Amariah LLC (Amariah Black Car) as a prearranged, licensed black car / limousine-style service — regulated by the DC Department of For-Hire Vehicles (DFHV) for DC-based trips, and separately licensed to operate in Virginia. This is not a taxi or street-hail service and does not use app-based on-demand dispatch — all rides are scheduled in advance by phone or online request. Service is currently limited to DC and Virginia; Maryland is not served.",
     disclaimer:
-      "License numbers and insurance certificate details will be added prior to public launch. Hourly rates are billed from pickup to drop-off with a minimum booking period confirmed at the time of reservation.",
+      "License numbers and insurance certificate details will be added prior to public launch. Point-to-point trips are metered at $20 base + $3.25/mile + $0.75/minute with a $65 minimum fare; there are no flat fares on direct trips. Hourly service is billed from pickup to drop-off at $95/hr with a 2-hour minimum.",
   },
 
   site: {
     // GitHub Pages project site — update if a custom domain is attached later.
     domain: "https://kalekidana.github.io/dc-metro-black-car",
-    priceRange: "$80-$110/hr",
+    priceRange: "$95/hr",
     gaMeasurementId: null,
   },
 };

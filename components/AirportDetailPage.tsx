@@ -100,7 +100,7 @@ export function AirportDetailPage({ data }: { data: AirportDetailData }) {
                 </tbody>
               </table>
             </div>
-            <ImagePlaceholder label={`Black sedan at ${data.code} arrivals curb`} />
+            <ImagePlaceholder label={`Cadillac Lyriq at ${data.code} arrivals curb`} />
           </div>
         </div>
       </section>

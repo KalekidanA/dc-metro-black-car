@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { tenant } from "@/config/tenant";
+import { vehicle, hourlyRateText, pointToPointRateText } from "@/lib/pricing";
 import { buildMetadata } from "@/lib/seo";
 import { JsonLd, faqSchema } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -21,12 +22,12 @@ const FAQ_GROUPS: { heading: string; items: FAQItem[] }[] = [
     items: [
       {
         question: "How is pricing structured?",
-        answer: `We bill hourly by vehicle type: $${tenant.fleet.vehicleTypes[0].hourlyRate}/hr for our ${tenant.fleet.vehicleTypes[0].name} (up to ${tenant.fleet.vehicleTypes[0].capacity} passengers), and $${tenant.fleet.vehicleTypes[1].hourlyRate}/hr for our ${tenant.fleet.vehicleTypes[1].name} (up to ${tenant.fleet.vehicleTypes[1].capacity} passengers). A minimum booking period applies. Call or request a reservation for a specific quote — we confirm pricing before your trip, not after.`,
+        answer: `Point-to-point trips, including airport transfers, are metered at ${pointToPointRateText}. We don't offer flat fares on direct trips. Hourly / as-directed service in our ${vehicle.name} (up to ${vehicle.capacity} passengers) is ${hourlyRateText}. Call or request a reservation and we'll give you an estimate before your trip.`,
       },
       {
         question: "Do prices change based on demand or time of day?",
         answer:
-          "No surge pricing. Rates are set in advance for your booking and confirmed at the time you reserve, regardless of demand, weather, or time of day.",
+          "No surge pricing. Our metered and hourly rates are the same regardless of demand, weather, or time of day.",
       },
       {
         question: "How far in advance do I need to book?",

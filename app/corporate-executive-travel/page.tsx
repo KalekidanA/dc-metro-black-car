@@ -33,7 +33,7 @@ const FAQS = [
   {
     question: "Is the vehicle suitable for client-facing business travel?",
     answer:
-      "Yes — our fleet consists of black, late-model executive sedans and SUVs maintained to a professional, client-ready standard, driven by a uniformed, background-checked operator.",
+      "Yes — we drive a 2024 Cadillac Lyriq, an all-electric luxury SUV maintained to a professional, client-ready standard, driven by a uniformed, background-checked operator.",
   },
   {
     question: "Can you accommodate confidential or sensitive meetings?",
@@ -82,8 +82,8 @@ export default function Page() {
             {tenant.businessName} works with individual business travelers as well as
             firms, agencies, and embassies that need standing transportation
             arrangements. Every driver is licensed in DC and Virginia, insured, and
-            background-checked, and every vehicle is a black, late-model sedan or SUV
-            suitable for client-facing travel.
+            background-checked, and rides are in a 2024 Cadillac Lyriq, an all-electric
+            luxury SUV suitable for client-facing travel.
           </p>
         </div>
       </section>
@@ -123,7 +123,7 @@ export default function Page() {
 
       <section className="bg-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8">
-          <ImagePlaceholder label="Executive stepping into black sedan outside office building" />
+          <ImagePlaceholder label="Executive stepping into Cadillac Lyriq outside office building" />
           <div>
             <h2 className="font-display text-3xl font-semibold sm:text-4xl">
               What&apos;s included
@@ -132,7 +132,7 @@ export default function Page() {
               <li>&bull; Direct, confirmed booking — no algorithmic dispatch or driver swaps</li>
               <li>&bull; Flight and meeting-time tracking for pickup accuracy</li>
               <li>&bull; Uniformed, background-checked, professional driver</li>
-              <li>&bull; Black, late-model executive sedan or SUV</li>
+              <li>&bull; 2024 Cadillac Lyriq, all-electric luxury SUV</li>
               <li>&bull; Confidential handling of pickup details and passenger information</li>
               <li>&bull; Flexible multi-stop itineraries for a full day of meetings (see our{" "}
                 <Link href="/hourly-as-directed" className="text-gold hover:underline">

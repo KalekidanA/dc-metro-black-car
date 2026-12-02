@@ -1,4 +1,5 @@
 import { tenant } from "@/config/tenant";
+import { realReviews } from "@/lib/pricing";
 
 /**
  * JSON-LD builders. All business identity flows from config/tenant.ts so
@@ -30,13 +31,16 @@ export function localBusinessSchema() {
       addressCountry: tenant.address.country,
     },
     areaServed,
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "5.0",
-      reviewCount: String(tenant.reviews.length),
-      // NOTE: placeholder rating data — replace with real aggregate values
-      // once verified reviews are collected (see config/tenant.ts).
-    },
+    // Only emitted once real (non-placeholder) reviews exist in config/tenant.ts.
+    ...(realReviews.length > 0 && {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: (
+          realReviews.reduce((sum, r) => sum + r.rating, 0) / realReviews.length
+        ).toFixed(1),
+        reviewCount: String(realReviews.length),
+      },
+    }),
     sameAs: Object.values(tenant.social).filter(Boolean),
   };
 }
