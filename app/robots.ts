@@ -8,6 +8,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
+      // Private driver tools — not for search engines.
+      disallow: "/driver/",
     },
     sitemap: `${tenant.site.domain}/sitemap.xml`,
   };

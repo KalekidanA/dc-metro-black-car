@@ -156,6 +156,16 @@ export type Tenant = {
     serviceStatement: string;
   };
 
+  /** Trip records and receipts (driver tools, /driver). Never shown on the public site. */
+  records: {
+    /** Operator name on every trip record and receipt. */
+    operator: string;
+    /** Trip numbers look like `${tripPrefix}-2026-0001` (set in the database migration). */
+    tripPrefix: string;
+    /** Complaints line printed on passenger receipts. */
+    complaintsPhone: string;
+  };
+
   site: {
     domain: string;
     /** Used for JSON-LD priceRange; keep in sync with pricing. */
@@ -323,6 +333,12 @@ export const tenant: Tenant = {
   legal: {
     serviceStatement:
       "DC Metro Black Car is operated by Amariah LLC (Amariah Black Car) as a prearranged black car service, not a taxi or street-hail service — every ride is booked in advance by phone or online request and confirmed before pickup. Service is currently limited to DC and Virginia; Maryland is not served.",
+  },
+
+  records: {
+    operator: "Amariah LLC (DC Metro Black Car)",
+    tripPrefix: "AMR",
+    complaintsPhone: "(855) 484-4966",
   },
 
   site: {

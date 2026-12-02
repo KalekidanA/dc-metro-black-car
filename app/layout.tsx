@@ -8,6 +8,7 @@ import { JsonLd, localBusinessSchema } from "@/lib/schema";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { StickyCallButton } from "@/components/StickyCallButton";
+import { PublicChrome } from "@/components/PublicChrome";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -62,10 +63,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </>
         )}
 
-        <Header />
+        <PublicChrome>
+          <Header />
+        </PublicChrome>
         <main className="flex-1 pb-16 sm:pb-0">{children}</main>
-        <Footer />
-        <StickyCallButton />
+        <PublicChrome>
+          <Footer />
+          <StickyCallButton />
+        </PublicChrome>
       </body>
     </html>
   );
