@@ -47,7 +47,7 @@ const HOME_FAQS = [
   {
     question: "Is this a taxi or rideshare app?",
     answer:
-      "No. Capitol Black Car Service is a prearranged, licensed black car service — every ride is scheduled in advance by phone or through our contact form, not hailed on the street or dispatched through an on-demand app. This is a licensed black car / limousine model, built for reliability and professionalism.",
+      `No. ${tenant.businessName} is a prearranged, licensed black car service — every ride is scheduled in advance by phone or through our contact form, not hailed on the street or dispatched through an on-demand app. This is a licensed black car / limousine model, built for reliability and professionalism.`,
   },
   {
     question: "What areas do you serve?",

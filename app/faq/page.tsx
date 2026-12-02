@@ -79,7 +79,7 @@ const FAQ_GROUPS: { heading: string; items: FAQItem[] }[] = [
       {
         question: "Is the driver background-checked?",
         answer:
-          "Yes. Every driver operating under Capitol Black Car Service is background-checked and licensed as a black car / luxury sedan operator in both DC and Virginia.",
+          `Yes. Every driver operating under ${tenant.businessName} is background-checked and licensed as a black car / luxury sedan operator in both DC and Virginia.`,
       },
     ],
   },

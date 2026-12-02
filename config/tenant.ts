@@ -144,8 +144,8 @@ export type Tenant = {
 };
 
 export const tenant: Tenant = {
-  businessName: "Capitol Black Car Service",
-  shortName: "Capitol Black Car",
+  businessName: "DC Metro Black Car",
+  shortName: "DC Metro Black Car",
   tagline: "Reliable Black Car Service in Washington, DC",
 
   phone: {
@@ -153,7 +153,7 @@ export const tenant: Tenant = {
     display: "(202) 555-0142",
   },
 
-  email: "bookings@capitolblackcar.com",
+  email: "amariahva@gmail.com",
 
   address: {
     city: "Washington",
@@ -189,7 +189,7 @@ export const tenant: Tenant = {
 
   operator: {
     bio:
-      "I've driven professionally in the Washington, DC and Northern Virginia market for over six years, including as a top-rated Uber Black driver, and I built Capitol Black Car Service to give clients the reliability of a prearranged, professional car service without the unpredictability of app-dispatched rides. I know DC and Northern Virginia traffic patterns, embassy and government building access procedures, and the fastest routes to Reagan National and Dulles at any hour.",
+      "I've driven professionally in the Washington, DC and Northern Virginia market for over six years, including as a top-rated Uber Black driver, and I built DC Metro Black Car to give clients the reliability of a prearranged, professional car service without the unpredictability of app-dispatched rides. I know DC and Northern Virginia traffic patterns, embassy and government building access procedures, and the fastest routes to Reagan National and Dulles at any hour.",
     yearsExperience: 6,
     licenses: [
       {
@@ -218,7 +218,7 @@ export const tenant: Tenant = {
     phoneCallLabel: "Call to Book",
     contactFormLabel: "Request a Reservation",
     onlineBookingUrl: null,
-    leadEmailTo: "bookings@capitolblackcar.com",
+    leadEmailTo: "amariahva@gmail.com",
     leadFormEndpoint: null,
   },
 
@@ -273,7 +273,7 @@ export const tenant: Tenant = {
 
   legal: {
     dfhvStatement:
-      "Capitol Black Car Service operates as a prearranged, licensed black car / limousine-style service — regulated by the DC Department of For-Hire Vehicles (DFHV) for DC-based trips, and separately licensed to operate in Virginia. This is not a taxi or street-hail service and does not use app-based on-demand dispatch — all rides are scheduled in advance by phone or online request. Service is currently limited to DC and Virginia; Maryland is not served.",
+      "DC Metro Black Car is operated by Amariah LLC (Amariah Black Car) as a prearranged, licensed black car / limousine-style service — regulated by the DC Department of For-Hire Vehicles (DFHV) for DC-based trips, and separately licensed to operate in Virginia. This is not a taxi or street-hail service and does not use app-based on-demand dispatch — all rides are scheduled in advance by phone or online request. Service is currently limited to DC and Virginia; Maryland is not served.",
     disclaimer:
       "License numbers and insurance certificate details will be added prior to public launch. Hourly rates are billed from pickup to drop-off with a minimum booking period confirmed at the time of reservation.",
   },
