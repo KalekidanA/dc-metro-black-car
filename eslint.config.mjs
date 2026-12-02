@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Supabase Edge Functions run on Deno (npm: imports), not in the Next build.
+    "supabase/functions/**",
+    // Plain service worker script.
+    "public/driver-sw.js",
   ]),
 ]);
 
