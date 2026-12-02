@@ -61,7 +61,7 @@ export default function Page() {
               <div key={license.jurisdiction} className="rounded-sm border border-white/10 bg-black/30 p-6">
                 <h3 className="font-semibold text-gold">{license.jurisdiction}</h3>
                 <p className="mt-2 text-sm text-ivory/75">{license.licenseType}</p>
-                <p className="mt-3 text-xs text-ivory/50">License Number: {license.numberPlaceholder}</p>
+                <p className="mt-3 text-xs text-ivory/50">License available to view on request</p>
               </div>
             ))}
             <div className="rounded-sm border border-white/10 bg-black/30 p-6">

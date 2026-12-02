@@ -87,7 +87,7 @@ export type Tenant = {
     bio: string;
     yearsExperience: number;
     /** One entry per licensing jurisdiction the operator is authorized in. */
-    licenses: { jurisdiction: string; licenseType: string; numberPlaceholder: string }[];
+    licenses: { jurisdiction: string; licenseType: string }[];
     insuranceStatement: string;
     credentials: string[];
   };
@@ -212,12 +212,10 @@ export const tenant: Tenant = {
       {
         jurisdiction: "Washington, DC",
         licenseType: "DFHV-licensed Black Car / Luxury Sedan Operator",
-        numberPlaceholder: "[DC DFHV LICENSE # — add before launch]",
       },
       {
         jurisdiction: "Virginia",
         licenseType: "Virginia-licensed for-hire vehicle operator",
-        numberPlaceholder: "[VA LICENSE # — add before launch]",
       },
     ],
     insuranceStatement:
@@ -294,7 +292,7 @@ export const tenant: Tenant = {
     dfhvStatement:
       "DC Metro Black Car is operated by Amariah LLC (Amariah Black Car) as a prearranged, licensed black car / limousine-style service — regulated by the DC Department of For-Hire Vehicles (DFHV) for DC-based trips, and separately licensed to operate in Virginia. This is not a taxi or street-hail service and does not use app-based on-demand dispatch — all rides are scheduled in advance by phone or online request. Service is currently limited to DC and Virginia; Maryland is not served.",
     disclaimer:
-      "License numbers and insurance certificate details will be added prior to public launch. Point-to-point trips are metered at $20 base + $3.25/mile + $0.75/minute with a $65 minimum fare; there are no flat fares on direct trips. Hourly service is billed from pickup to drop-off at $95/hr with a 2-hour minimum.",
+      "License and insurance documents are available to view in person on request. Point-to-point trips are metered at $20 base + $3.25/mile + $0.75/minute with a $65 minimum fare; there are no flat fares on direct trips. Hourly service is billed from pickup to drop-off at $95/hr with a 2-hour minimum.",
   },
 
   site: {
