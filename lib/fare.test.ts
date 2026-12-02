@@ -22,10 +22,12 @@ const RULES: PricingRules = {
     longTripMiles: 70,
     longTripTimeCap: 106.5,
     minimumFare: 75,
+    vaOnlyContractHours: 1,
+    vaOnlyMinimumFare: 85,
   },
   hourly: { rate: 95, minimumHours: 2, includedMilesPerHour: 20, extraMileRate: 3, overtimePerMinute: 0.9 },
   wait: { freeMinutes: 10, reservedWaitFee: 20, reservedFreeMinutes: 30, perMinute: 0.9, noShowRate: 0.8 },
-  fees: { airportFee: 20, earlyLateFee: 15, earlyLateStartMinute: 0, earlyLateEndMinute: 300 },
+  fees: { airportFee: 20, vaOnlyAirportFee: 10, earlyLateFee: 15, earlyLateStartMinute: 0, earlyLateEndMinute: 300 },
   limits: { confirmOverMiles: 70, maxMiles: 220 },
 };
 
@@ -33,22 +35,29 @@ const p2p = (input: Parameters<typeof pointToPointFare>[0]) => pointToPointFare(
 
 // ---- Rate card test cases (must match exactly) ----
 
-test("Old Town -> DCA drop-off, 5 mi / 12 min = $95.00", () => {
-  const f = p2p({ miles: 5, minutes: 12, airport: true });
+test("Old Town -> DCA drop-off, 5 mi / 12 min, VA-only = $95.00 ($85 contract minimum + $10 airport)", () => {
+  const f = p2p({ miles: 5, minutes: 12, airport: true, vaOnly: true });
   assert.equal(f.rideSubtotal, 40.05);
   assert.equal(f.minimumApplied, true);
+  assert.equal(f.rideFare, 85);
+  assert.equal(f.contractHours, 1);
+  assert.equal(f.airportFee, 10);
   assert.equal(f.total, 95);
 });
 
-test("DCA -> Old Town pickup, 5 mi / 12 min, reserved wait, rider 40 min late = $124.00", () => {
-  const f = p2p({ miles: 5, minutes: 12, airport: true, reservedWait: true, waitMinutes: 40 });
+test("DCA -> Old Town pickup, 5 mi / 12 min, VA-only, reserved wait, rider 40 min late = $124.00", () => {
+  const f = p2p({ miles: 5, minutes: 12, airport: true, vaOnly: true, reservedWait: true, waitMinutes: 40 });
   assert.equal(f.billedWaitMinutes, 10);
   assert.equal(f.waitCharge, 9);
   assert.equal(f.total, 124);
 });
 
-test("Conrad DC -> DCA, 5 mi / 15 min = $95.00", () => {
-  assert.equal(p2p({ miles: 5, minutes: 15, airport: true }).total, 95);
+test("Conrad DC -> DCA, 5 mi / 15 min = $95.00 ($75 minimum + $20 airport)", () => {
+  const f = p2p({ miles: 5, minutes: 15, airport: true });
+  assert.equal(f.rideFare, 75);
+  assert.equal(f.airportFee, 20);
+  assert.equal(f.contractHours, 0);
+  assert.equal(f.total, 95);
 });
 
 test("Conrad DC -> Arlington, 4 mi / 12 min = $75.00", () => {
@@ -65,15 +74,15 @@ test("downtown DC -> Dulles drop-off, 27 mi / 45 min = $152.45", () => {
   assert.equal(f.total, 152.45);
 });
 
-test("Dulles -> Tysons pickup, 12 mi / 20 min, reserved wait, rider 50 min late = $133.00", () => {
-  const f = p2p({ miles: 12, minutes: 20, airport: true, reservedWait: true, waitMinutes: 50 });
-  assert.equal(f.rideFare, 75);
+test("Dulles -> Tysons pickup, 12 mi / 20 min, VA-only, reserved wait, rider 50 min late = $133.00", () => {
+  const f = p2p({ miles: 12, minutes: 20, airport: true, vaOnly: true, reservedWait: true, waitMinutes: 50 });
+  assert.equal(f.rideFare, 85);
   assert.equal(f.waitCharge, 18);
   assert.equal(f.total, 133);
 });
 
 test("Old Town -> DCA at 4:30 AM = $110.00", () => {
-  const f = p2p({ miles: 5, minutes: 12, airport: true, startMinuteOfDay: minuteOfDay("04:30") });
+  const f = p2p({ miles: 5, minutes: 12, airport: true, vaOnly: true, startMinuteOfDay: minuteOfDay("04:30") });
   assert.equal(f.earlyLateFee, 15);
   assert.equal(f.total, 110);
 });
@@ -93,8 +102,9 @@ test("hourly 2 h / 55 mi, 15 min over = $248.50", () => {
   assert.equal(f.total, 248.5);
 });
 
-test("Alexandria -> Richmond, 105 mi / 120 min = $331.50 (long-trip rate, time capped)", () => {
-  const f = p2p({ miles: 105, minutes: 120 });
+test("Alexandria -> Richmond, 105 mi / 120 min, VA-only = $331.50 (long-trip rate, time capped)", () => {
+  const f = p2p({ miles: 105, minutes: 120, vaOnly: true });
+  assert.equal(f.minimumApplied, false);
   assert.equal(f.mileRate, 2);
   assert.equal(f.timeCapped, true);
   assert.equal(f.timeCharge, 106.5);
@@ -113,9 +123,19 @@ test("DC -> NYC, 228 mi = outside our service radius", () => {
 });
 
 test("no-show on the Old Town -> DCA trip = $76.00 (80%, excluding wait charges)", () => {
-  assert.equal(noShowFee(p2p({ miles: 5, minutes: 12, airport: true }), RULES), 76);
-  // Wait charges are excluded even if they had accrued.
-  assert.equal(noShowFee(p2p({ miles: 5, minutes: 12, airport: true, reservedWait: true, waitMinutes: 40 }), RULES), 92);
+  assert.equal(noShowFee(p2p({ miles: 5, minutes: 12, airport: true, vaOnly: true }), RULES), 76);
+  // Wait charges are excluded even if they had accrued: 80% of 85 + 10 + 20 = 92.
+  assert.equal(
+    noShowFee(p2p({ miles: 5, minutes: 12, airport: true, vaOnly: true, reservedWait: true, waitMinutes: 40 }), RULES),
+    92,
+  );
+});
+
+test("VA-only minimum is $85 (1-hour contract) vs $75 otherwise; airport fee $10 vs $20", () => {
+  assert.equal(p2p({ miles: 4, minutes: 12, vaOnly: true }).total, 85);
+  assert.equal(p2p({ miles: 4, minutes: 12 }).total, 75);
+  // Above both minimums the VA-only flag changes nothing but the airport fee.
+  assert.equal(p2p({ miles: 27, minutes: 45, airport: true, vaOnly: true }).total, 142.45);
 });
 
 // ---- Edges ----

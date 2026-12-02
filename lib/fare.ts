@@ -20,6 +20,10 @@ export type PricingRules = {
     longTripTimeCap: number;
     /** Minimum for base + miles + time, before fees. */
     minimumFare: number;
+    /** Virginia-only trips (pickup AND drop-off in VA): minimum is a contract of this many hours… */
+    vaOnlyContractHours: number;
+    /** …at this price (replaces minimumFare for VA-only trips). */
+    vaOnlyMinimumFare: number;
   };
   hourly: {
     rate: number;
@@ -40,6 +44,8 @@ export type PricingRules = {
   fees: {
     /** Flat fee on any DCA or IAD pickup or drop-off. */
     airportFee: number;
+    /** Airport fee on Virginia-only trips (replaces airportFee). */
+    vaOnlyAirportFee: number;
     earlyLateFee: number;
     /** Early/late window, in minutes after midnight: [start, end). Default 0–300 = midnight–5 AM. */
     earlyLateStartMinute: number;
@@ -60,6 +66,8 @@ export type PointToPointInput = {
   minutes: number;
   /** DCA or IAD is the pickup or drop-off. */
   airport?: boolean;
+  /** Pickup AND drop-off are both in Virginia (from the geocoded state). */
+  vaOnly?: boolean;
   /** Rider booked the driver to wait (e.g. greet at arrivals). */
   reservedWait?: boolean;
   /** Pickup time as minutes after midnight (local), for the early/late fee. */
@@ -73,6 +81,11 @@ export type PointToPointInput = {
 export type PointToPointFare = {
   kind: "pointToPoint";
   status: TripStatus;
+  vaOnly: boolean;
+  /** VA-only trips: contracted hours for the minimum (0 otherwise). */
+  contractHours: number;
+  /** The minimum used: minimumFare, or vaOnlyMinimumFare for VA-only trips. */
+  minimumFare: number;
   miles: number;
   minutes: number;
   base: number;
@@ -83,7 +96,7 @@ export type PointToPointFare = {
   /** base + distance + time, before the minimum. */
   rideSubtotal: number;
   minimumApplied: boolean;
-  /** max(rideSubtotal, minimumFare). */
+  /** max(rideSubtotal, the applicable minimum). */
   rideFare: number;
   airportFee: number;
   reservedWaitFee: number;
@@ -159,6 +172,7 @@ export function minuteOfDay(time: string): number | null {
  * Point-to-point (metered):
  * total = max(base + miles × mileRate + timeCharge, minimum)
  *       + airport fee + reserved wait + early/late fee + tolls + wait charge
+ * Virginia-only trips: minimum = 1-hour contract ($85) and a lower airport fee ($10).
  * Returns status "outside" over the service radius; the numbers are still
  * computed but must not be shown as a bookable fare.
  */
@@ -177,10 +191,12 @@ export function pointToPointFare(input: PointToPointInput, rules: PricingRules):
   const timeCapped = long && rawTime > r.longTripTimeCap;
   const timeCharge = timeCapped ? roundCents(r.longTripTimeCap) : rawTime;
   const rideSubtotal = roundCents(base + distanceCharge + timeCharge);
-  const minimumApplied = rideSubtotal < r.minimumFare;
-  const rideFare = minimumApplied ? roundCents(r.minimumFare) : rideSubtotal;
+  const vaOnly = Boolean(input.vaOnly);
+  const minimumFare = vaOnly ? r.vaOnlyMinimumFare : r.minimumFare;
+  const minimumApplied = rideSubtotal < minimumFare;
+  const rideFare = minimumApplied ? roundCents(minimumFare) : rideSubtotal;
 
-  const airportFee = input.airport ? rules.fees.airportFee : 0;
+  const airportFee = input.airport ? (vaOnly ? rules.fees.vaOnlyAirportFee : rules.fees.airportFee) : 0;
   const reservedWaitFee = input.reservedWait ? rules.wait.reservedWaitFee : 0;
   const earlyLateFee = isEarlyLate(input.startMinuteOfDay, rules) ? rules.fees.earlyLateFee : 0;
 
@@ -191,6 +207,9 @@ export function pointToPointFare(input: PointToPointInput, rules: PricingRules):
   return {
     kind: "pointToPoint",
     status: tripStatus(miles, rules),
+    vaOnly,
+    contractHours: vaOnly ? r.vaOnlyContractHours : 0,
+    minimumFare,
     miles,
     minutes,
     base,

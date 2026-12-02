@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { regionFromState, regionFromText, checkPickup, checkDropoff, servedAirport } from "./serviceArea.ts";
+import { regionFromState, regionFromText, checkPickup, checkDropoff, servedAirport, tripArea } from "./serviceArea.ts";
 
 test("regionFromState maps state codes and names", () => {
   assert.equal(regionFromState("DC"), "DC");
@@ -52,4 +52,13 @@ test("servedAirport detects DCA and Dulles (IAD), not the town of Dulles or BWI"
   assert.equal(servedAirport("45020 Aviation Dr, Dulles, VA 20166"), null);
   assert.equal(servedAirport("Tysons, VA"), null);
   assert.equal(servedAirport("BWI Airport"), null);
+});
+
+test("tripArea: VA-only needs both ends in Virginia", () => {
+  assert.equal(tripArea("VA", "VA"), "va_only");
+  assert.equal(tripArea("DC", "VA"), "va_dc");
+  assert.equal(tripArea("VA", "DC"), "va_dc");
+  assert.equal(tripArea("DC", "DC"), "dc_only");
+  assert.equal(tripArea("VA", "MD"), "other");
+  assert.equal(tripArea("VA", "UNKNOWN"), "other");
 });

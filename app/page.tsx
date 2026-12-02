@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { tenant } from "@/config/tenant";
-import { vehicle, rates, hourlyRateText, hourlyDetailText, pointToPointRateText, pointToPointRates, longTripText, feesText, waitText, pricingNotes, realReviews } from "@/lib/pricing";
+import { vehicle, rates, hourlyRateText, hourlyDetailText, pointToPointRateText, pointToPointRates, longTripText, vaOnlyText, feesText, waitText, pricingNotes, realReviews } from "@/lib/pricing";
 import { buildMetadata } from "@/lib/seo";
 import { JsonLd, faqSchema } from "@/lib/schema";
 import { CallToAction } from "@/components/CallToAction";
@@ -63,7 +63,7 @@ const HOME_FAQS = [
   },
   {
     question: "How much does it cost?",
-    answer: `Point-to-point trips, including airport transfers, are metered: ${pointToPointRateText}. There are no flat fares on direct trips. Hourly / as-directed service in our ${vehicle.name} (up to ${vehicle.capacity} passengers) is ${hourlyRateText}. ${feesText} ${pricingNotes}`,
+    answer: `Point-to-point trips, including airport transfers, are metered: ${pointToPointRateText}. ${vaOnlyText} There are no flat fares on direct trips. Hourly / as-directed service in our ${vehicle.name} (up to ${vehicle.capacity} passengers) is ${hourlyRateText}. ${feesText} ${pricingNotes}`,
   },
   {
     question: "How do I book?",
@@ -170,7 +170,7 @@ export default function HomePage() {
                   </div>
                 ))}
               </dl>
-              <p className="mt-4 text-xs text-ivory/50">{longTripText}</p>
+              <p className="mt-4 text-xs text-ivory/50">{vaOnlyText} {longTripText}</p>
             </div>
             <div className="rounded-sm border border-white/10 bg-charcoal p-8">
               <div className="flex items-baseline justify-between gap-4">

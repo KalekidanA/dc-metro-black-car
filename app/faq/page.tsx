@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { tenant } from "@/config/tenant";
-import { vehicle, rates, money, hourlyRateText, hourlyDetailText, pointToPointRateText, longTripText, feesText, waitText, pricingNotes } from "@/lib/pricing";
+import { vehicle, rates, money, hourlyRateText, hourlyDetailText, pointToPointRateText, longTripText, vaOnlyText, feesText, waitText, pricingNotes } from "@/lib/pricing";
 import { buildMetadata } from "@/lib/seo";
 import { JsonLd, faqSchema } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -22,7 +22,7 @@ const FAQ_GROUPS: { heading: string; items: FAQItem[] }[] = [
     items: [
       {
         question: "How is pricing structured?",
-        answer: `Point-to-point trips, including airport transfers, are metered at ${pointToPointRateText}. We don't offer flat fares on direct trips. Hourly / as-directed service in our ${vehicle.name} (up to ${vehicle.capacity} passengers) is ${hourlyRateText}. ${hourlyDetailText} ${longTripText} ${pricingNotes} Use our online fare estimator or call for an estimate before your trip.`,
+        answer: `Point-to-point trips, including airport transfers, are metered at ${pointToPointRateText}. ${vaOnlyText} We don't offer flat fares on direct trips. Hourly / as-directed service in our ${vehicle.name} (up to ${vehicle.capacity} passengers) is ${hourlyRateText}. ${hourlyDetailText} ${longTripText} ${pricingNotes} Use our online fare estimator or call for an estimate before your trip.`,
       },
       {
         question: "Are there any extra fees?",

@@ -17,11 +17,17 @@ export const longTripText = `Trips over ${p2p.longTripMiles} miles are ${money(p
 /** "$95/hr with a 2-hour minimum" */
 export const hourlyRateText = `${money(hourly.rate)}/hr with a ${hourly.minimumHours}-hour minimum`;
 
+/** Virginia-only rule (pickup AND drop-off in Virginia). */
+export const vaOnlyText = `Trips entirely within Virginia have a ${p2p.vaOnlyContractHours}-hour contract minimum of ${money(p2p.vaOnlyMinimumFare)} and a ${money(fees.vaOnlyAirportFee)} airport fee.`;
+
+/** Airport fee in one phrase, e.g. "a $20 airport fee ($10 on Virginia-only trips)". */
+export const airportFeeText = `a ${money(fees.airportFee)} airport fee (${money(fees.vaOnlyAirportFee)} on Virginia-only trips)`;
+
 /** Hourly inclusions and overages. */
 export const hourlyDetailText = `Includes ${hourly.includedMilesPerHour} miles per booked hour; extra miles are ${money(hourly.extraMileRate)} each, and time past your booked hours is ${money(hourly.overtimePerMinute)}/minute.`;
 
 /** Fees that can apply on top of the fare. */
-export const feesText = `${money(fees.airportFee)} airport fee on DCA and Dulles (IAD) pickups or drop-offs. ${money(fees.earlyLateFee)} early/late fee for trips starting between midnight and 5 AM.`;
+export const feesText = `${money(fees.airportFee)} airport fee on DCA and Dulles (IAD) pickups or drop-offs (${money(fees.vaOnlyAirportFee)} on trips entirely within Virginia). ${money(fees.earlyLateFee)} early/late fee for trips starting between midnight and 5 AM.`;
 
 /** Wait-time policy. */
 export const waitText = `Pickups include ${wait.freeMinutes} free wait minutes, then ${money(wait.perMinute)}/minute. Reserve a wait for ${money(wait.reservedWaitFee)} and your driver waits up to ${wait.reservedFreeMinutes} minutes (ideal for airport arrivals).`;

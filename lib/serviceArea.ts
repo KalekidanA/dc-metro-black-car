@@ -93,3 +93,13 @@ export function servedAirport(text: string): ServedAirport | null {
   if (/\bIAD\b|Dulles International|Washington Dulles|Dulles Airport/i.test(text)) return "IAD";
   return null;
 }
+
+/** Trip area for pricing and the trip record. VA-only = pickup AND drop-off in Virginia. */
+export type TripArea = "va_only" | "va_dc" | "dc_only" | "other";
+
+export function tripArea(pickup: Region, dropoff: Region): TripArea {
+  if (pickup === "VA" && dropoff === "VA") return "va_only";
+  if (pickup === "DC" && dropoff === "DC") return "dc_only";
+  if ((pickup === "VA" && dropoff === "DC") || (pickup === "DC" && dropoff === "VA")) return "va_dc";
+  return "other";
+}

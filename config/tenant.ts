@@ -253,6 +253,8 @@ export const tenant: Tenant = {
       longTripMiles: 70,
       longTripTimeCap: 106.5,
       minimumFare: 75,
+      vaOnlyContractHours: 1, // VA-only trips: 1-hour contract minimum…
+      vaOnlyMinimumFare: 85, //  …at $85
     },
     hourly: {
       rate: 95,
@@ -270,6 +272,7 @@ export const tenant: Tenant = {
     },
     fees: {
       airportFee: 20,
+      vaOnlyAirportFee: 10,
       earlyLateFee: 15,
       earlyLateStartMinute: 0, // midnight
       earlyLateEndMinute: 300, // 5:00 AM

@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "rea
 import { tenant } from "@/config/tenant";
 import { hourlyFare, minuteOfDay, pointToPointFare, routeToMilesMinutes } from "@/lib/fare";
 import { autocomplete, drivingRoute, mapsApiKey, newSessionToken, placeDetails, type Suggestion } from "@/lib/maps";
-import { checkDropoff, checkPickup, regionFromState, regionFromText, servedAirport, type AreaCheck } from "@/lib/serviceArea";
+import { checkDropoff, checkPickup, regionFromState, regionFromText, servedAirport, tripArea, type AreaCheck } from "@/lib/serviceArea";
 import { submitLead } from "@/lib/lead";
 import { pricingNotes, rates, vehicle } from "@/lib/pricing";
 import { PhoneLink } from "./PhoneLink";
@@ -22,10 +22,14 @@ const labelClass = "text-xs font-semibold uppercase tracking-wide text-black/60"
 
 const money = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
+/** Region from the geocoded state when we have it, else a best-effort text guess. */
+function regionOf(loc: Location) {
+  return loc.state !== undefined ? regionFromState(loc.state) : regionFromText(loc.text);
+}
+
 function areaCheck(loc: Location, kind: "pickup" | "dropoff"): AreaCheck | null {
   if (!loc.text.trim()) return null;
-  const region = loc.state !== undefined ? regionFromState(loc.state) : regionFromText(loc.text);
-  return kind === "pickup" ? checkPickup(region) : checkDropoff(region);
+  return kind === "pickup" ? checkPickup(regionOf(loc)) : checkDropoff(regionOf(loc));
 }
 
 /* ------------------------------------------------------------------ */
@@ -197,6 +201,7 @@ export function QuoteForm() {
   const pickupBlocked = pickupCheck?.status === "blocked";
 
   const airport = servedAirport(pickup.text) ?? servedAirport(dropoff.text);
+  const area = pickup.text.trim() && dropoff.text.trim() ? tripArea(regionOf(pickup), regionOf(dropoff)) : null;
   const startMinute = minuteOfDay(time);
 
   const routeKey =
@@ -240,6 +245,7 @@ export function QuoteForm() {
             miles: effectiveRoute.miles,
             minutes: effectiveRoute.minutes,
             airport: Boolean(airport),
+            vaOnly: area === "va_only",
             reservedWait,
             startMinuteOfDay: startMinute,
           },
@@ -287,6 +293,8 @@ export function QuoteForm() {
       const how = await submitLead(`Ride request — ${f.name} (${date} ${time})`, [
         ["Service", mode === "metered" ? "Metered point-to-point" : `Hourly / as directed (${hours} h booked)`],
         ["Long distance", longDistance ? `Over ${rates.limits.confirmOverMiles} miles — confirm before booking` : ""],
+        ["Trip area", area ?? ""],
+        ["Contract hours", metered?.contractHours ? String(metered.contractHours) : ""],
         ["Pickup", pickup.text],
         ["Drop-off", dropoff.text || (mode === "hourly" ? "As directed" : "")],
         ["Drop-off note", dropoffCheck?.status === "confirm" ? "Outside DC/VA — confirm availability" : ""],
@@ -545,8 +553,15 @@ export function QuoteForm() {
                           metered.timeCharge,
                         )}
                         {metered.minimumApplied &&
-                          row(`Minimum fare (${money(rates.pointToPoint.minimumFare)})`, metered.rideFare, "text-gold")}
-                        {metered.airportFee > 0 && row(`Airport fee (${airport})`, metered.airportFee)}
+                          row(
+                            metered.vaOnly
+                              ? `Virginia trip minimum (${metered.contractHours}-hr contract)`
+                              : `Minimum fare (${money(metered.minimumFare)})`,
+                            metered.rideFare,
+                            "text-gold",
+                          )}
+                        {metered.airportFee > 0 &&
+                          row(`Airport fee (${airport}${metered.vaOnly ? ", Virginia trip" : ""})`, metered.airportFee)}
                         {metered.reservedWaitFee > 0 && row("Reserved wait", metered.reservedWaitFee)}
                         {metered.earlyLateFee > 0 && row("Early/late fee (midnight–5 AM)", metered.earlyLateFee)}
                       </>
