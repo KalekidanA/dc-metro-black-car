@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { tenant } from "@/config/tenant";
 import { JsonLd, serviceSchema, faqSchema } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -123,6 +124,12 @@ export function AirportDetailPage({ data }: { data: AirportDetailData }) {
             Reserve ahead to secure your pickup time, or call about same-day pickups.
           </p>
           <CallToAction className="mt-8" align="center" />
+          <p className="mt-6 text-sm text-ivory/70">
+            Want a number first?{" "}
+            <Link href="/quote" className="font-semibold text-gold hover:underline">
+              Get a fare estimate &rarr;
+            </Link>
+          </p>
         </div>
       </section>
     </>

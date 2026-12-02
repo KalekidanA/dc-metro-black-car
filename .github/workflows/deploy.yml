@@ -30,6 +30,8 @@ jobs:
       - run: npm run build
         env:
           GITHUB_PAGES: "true"
+          # Browser key (referrer-restricted); see lib/maps.ts for setup.
+          NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
 
       - uses: actions/configure-pages@v5
 

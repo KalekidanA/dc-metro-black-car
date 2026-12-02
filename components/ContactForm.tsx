@@ -2,28 +2,13 @@
 
 import { useState, type FormEvent } from "react";
 import { tenant } from "@/config/tenant";
+import { submitLead } from "@/lib/lead";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
 const inputClass =
   "w-full rounded-sm border border-black/15 bg-white px-4 py-2.5 text-sm text-black placeholder:text-black/35 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold";
 const labelClass = "text-xs font-semibold uppercase tracking-wide text-black/60";
-
-function buildMailtoUrl(data: Record<string, string>) {
-  const subject = `Reservation request — ${data.name} (${data.date} ${data.time})`;
-  const lines = [
-    `Name: ${data.name}`,
-    `Phone: ${data.phone}`,
-    data.email ? `Email: ${data.email}` : null,
-    `Pickup: ${data.pickup}`,
-    `Drop-off: ${data.dropoff}`,
-    `Date: ${data.date}`,
-    `Time: ${data.time}`,
-    data.notes ? `Notes: ${data.notes}` : null,
-  ].filter(Boolean);
-  const params = new URLSearchParams({ subject, body: lines.join("\n") });
-  return `mailto:${tenant.email}?${params.toString()}`;
-}
 
 /**
  * This site is statically hosted (GitHub Pages), so there's no server to
@@ -43,24 +28,17 @@ export function ContactForm() {
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
 
-    if (!tenant.booking.leadFormEndpoint) {
-      window.location.href = buildMailtoUrl(data);
-      setStatus("success");
-      form.reset();
-      return;
-    }
-
     try {
-      const res = await fetch(tenant.booking.leadFormEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(data),
-      });
-
-      if (!res.ok) {
-        throw new Error("Something went wrong. Please try again or call us directly.");
-      }
-
+      await submitLead(`Reservation request — ${data.name} (${data.date} ${data.time})`, [
+        ["Name", data.name],
+        ["Phone", data.phone],
+        ["Email", data.email],
+        ["Pickup", data.pickup],
+        ["Drop-off", data.dropoff],
+        ["Date", data.date],
+        ["Time", data.time],
+        ["Notes", data.notes],
+      ]);
       setStatus("success");
       form.reset();
     } catch (err) {

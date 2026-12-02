@@ -3,6 +3,7 @@ import { tenant } from "@/config/tenant";
 import { PhoneLink } from "./PhoneLink";
 
 const NAV_LINKS = [
+  { href: "/quote", label: "Get a Quote" },
   { href: "/airport-transfers", label: "Airport Transfers" },
   { href: "/corporate-executive-travel", label: "Corporate Travel" },
   { href: "/hourly-as-directed", label: "Hourly Service" },
