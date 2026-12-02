@@ -293,7 +293,7 @@ export const tenant: Tenant = {
 
   legal: {
     serviceStatement:
-      "DC Metro Black Car is operated by Amariah LLC (Amariah Black Car) as a prearranged black car service. This is not a taxi or street-hail service and does not use app-based on-demand dispatch — all rides are scheduled in advance by phone or online request. Service is currently limited to DC and Virginia; Maryland is not served.",
+      "DC Metro Black Car is operated by Amariah LLC (Amariah Black Car) as a prearranged black car service, not a taxi or street-hail service — every ride is booked in advance by phone or online request and confirmed before pickup. Service is currently limited to DC and Virginia; Maryland is not served.",
   },
 
   site: {
