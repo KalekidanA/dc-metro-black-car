@@ -2,11 +2,11 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { tenant } from "@/config/tenant";
-import { hourlyFare, meteredFare, routeToMilesMinutes } from "@/lib/fare";
+import { hourlyFare, pointToPointFare, routeToMilesMinutes } from "@/lib/fare";
 import { autocomplete, drivingRoute, mapsApiKey, newSessionToken, placeDetails, type Suggestion } from "@/lib/maps";
 import { checkDropoff, checkPickup, regionFromState, regionFromText, type AreaCheck } from "@/lib/serviceArea";
 import { submitLead } from "@/lib/lead";
-import { pricingNotes, vehicle } from "@/lib/pricing";
+import { pricingNotes, rates, vehicle } from "@/lib/pricing";
 import { PhoneLink } from "./PhoneLink";
 
 type Mode = "metered" | "hourly";
@@ -14,7 +14,7 @@ type Location = { text: string; placeId?: string; state?: string | null };
 type Route = { miles: number; minutes: number };
 
 const EMPTY: Location = { text: "" };
-const HOUR_OPTIONS = Array.from({ length: 21 }, (_, i) => vehicle.minimumHours + i * 0.5); // 2 → 12 h
+const HOUR_OPTIONS = Array.from({ length: 21 }, (_, i) => rates.hourly.minimumHours + i * 0.5); // 2 → 12 h
 
 const inputClass =
   "w-full rounded-sm border border-black/15 bg-white px-4 py-3 text-base text-black placeholder:text-black/35 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold sm:text-sm";
@@ -178,7 +178,7 @@ export function QuoteForm() {
   const [mode, setMode] = useState<Mode>("metered");
   const [pickup, setPickup] = useState<Location>(EMPTY);
   const [dropoff, setDropoff] = useState<Location>(EMPTY);
-  const [hours, setHours] = useState(vehicle.minimumHours);
+  const [hours, setHours] = useState(rates.hourly.minimumHours);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
 
@@ -229,9 +229,9 @@ export function QuoteForm() {
 
   const metered =
     mode === "metered" && effectiveRoute
-      ? meteredFare(effectiveRoute.miles, effectiveRoute.minutes, tenant.pricing.pointToPoint)
+      ? pointToPointFare({ miles: effectiveRoute.miles, minutes: effectiveRoute.minutes }, tenant.pricing)
       : null;
-  const hourly = mode === "hourly" ? hourlyFare(hours, vehicle.hourlyRate, vehicle.minimumHours) : null;
+  const hourly = mode === "hourly" ? hourlyFare({ hours }, tenant.pricing) : null;
   const estimate = metered?.total ?? hourly?.total ?? null;
   const needsManualRoute = mode === "metered" && (!mapsApiKey || routeState === "error");
 
@@ -297,7 +297,7 @@ export function QuoteForm() {
         {(
           [
             ["metered", "Metered", "Point-to-point"],
-            ["hourly", "Hourly", `${vehicle.minimumHours}-hr minimum`],
+            ["hourly", "Hourly", `${rates.hourly.minimumHours}-hr minimum`],
           ] as const
         ).map(([value, title, sub]) => (
           <button
@@ -425,7 +425,7 @@ export function QuoteForm() {
                     </div>
                     <div className="flex justify-between gap-4">
                       <dt>
-                        {metered.miles} mi × {money(tenant.pricing.pointToPoint.perMile)}
+                        {metered.miles} mi × {money(metered.mileRate)}
                       </dt>
                       <dd>{money(metered.distanceCharge)}</dd>
                     </div>
@@ -446,8 +446,8 @@ export function QuoteForm() {
                 {hourly && (
                   <div className="flex justify-between gap-4">
                     <dt>
-                      {hourly.billedHours} h × {money(hourly.rate)}
-                      {hourly.minimumApplied ? ` (${vehicle.minimumHours}-hr minimum)` : ""}
+                      {hourly.billedHours} h × {money(rates.hourly.rate)}
+                      {hourly.minimumApplied ? ` (${rates.hourly.minimumHours}-hr minimum)` : ""}
                     </dt>
                     <dd>{money(hourly.total)}</dd>
                   </div>
@@ -456,7 +456,7 @@ export function QuoteForm() {
               <p className="mt-4 border-t border-white/10 pt-3 text-xs text-ivory/60">
                 {mode === "metered"
                   ? "Estimated fare. Final fare is metered on actual miles and minutes; tolls at cost; gratuity optional."
-                  : `Estimated fare. Final fare is billed on actual time (${vehicle.minimumHours}-hour minimum); tolls at cost; gratuity optional.`}
+                  : `Estimated fare. Final fare is billed on actual time (${rates.hourly.minimumHours}-hour minimum); tolls at cost; gratuity optional.`}
               </p>
             </>
           )}

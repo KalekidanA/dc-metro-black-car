@@ -41,6 +41,8 @@
  * ============================================================================
  */
 
+import type { PricingRules } from "@/lib/fare";
+
 export type Review = {
   /** Mark real reviews as isPlaceholder: false once collected. */
   isPlaceholder: boolean;
@@ -112,23 +114,19 @@ export type Tenant = {
     vehicleTypes: {
       name: string;
       capacity: number;
-      hourlyRate: number;
-      /** Minimum billable hours for hourly / as-directed bookings. */
-      minimumHours: number;
       description: string;
       imagePlaceholder: string;
     }[];
   };
 
-  pricing: {
-    /** Metered pricing for direct point-to-point trips (incl. airport runs). No flat fares. */
-    pointToPoint: {
-      baseFare: number;
-      perMile: number;
-      perMinute: number;
-      minimumFare: number;
-    };
-  };
+  /**
+   * EVERY price on the site and in the quote calculator comes from here.
+   * Source of truth: the "Rates" tab of the Rate Card & Quote Calculator
+   * sheet. Rules and test cases: docs/PROJECT_CONTEXT.md §2 and
+   * lib/fare.test.ts (update the tests too when a rate changes).
+   * Time-and-distance or hourly only — never flat fares.
+   */
+  pricing: PricingRules;
 
   /**
    * Only reviews with isPlaceholder: false are rendered on the site or used
@@ -158,7 +156,7 @@ export type Tenant = {
 
   site: {
     domain: string;
-    /** Used for JSON-LD priceRange; keep in sync with fleet.vehicleTypes hourly rate. */
+    /** Used for JSON-LD priceRange; keep in sync with pricing. */
     priceRange: string;
     /** GA4 Measurement ID placeholder — drop in your own, e.g. "G-XXXXXXXXXX". Leave null to disable. */
     gaMeasurementId: string | null;
@@ -236,8 +234,6 @@ export const tenant: Tenant = {
       {
         name: "2024 Cadillac Lyriq",
         capacity: 4,
-        hourlyRate: 95,
-        minimumHours: 2,
         description:
           "All-electric Cadillac Lyriq luxury SUV seating up to 4 passengers — quiet, smooth, and spacious for airport runs, business travel, and hourly charters.",
         imagePlaceholder: "/images/fleet/cadillac-lyriq-placeholder.jpg",
@@ -247,10 +243,37 @@ export const tenant: Tenant = {
 
   pricing: {
     pointToPoint: {
-      baseFare: 20,
-      perMile: 3.25,
-      perMinute: 0.75,
-      minimumFare: 65,
+      baseFare: 15,
+      perMinute: 0.9,
+      perMileShort: 2.85,
+      perMileLong: 2.0,
+      longTripMiles: 70,
+      longTripTimeCap: 106.5,
+      minimumFare: 75,
+    },
+    hourly: {
+      rate: 95,
+      minimumHours: 2,
+      includedMilesPerHour: 20,
+      extraMileRate: 3,
+      overtimePerMinute: 0.9,
+    },
+    wait: {
+      freeMinutes: 10,
+      reservedWaitFee: 20,
+      reservedFreeMinutes: 30,
+      perMinute: 0.9,
+      noShowRate: 0.8,
+    },
+    fees: {
+      airportFee: 20,
+      earlyLateFee: 15,
+      earlyLateStartMinute: 0, // midnight
+      earlyLateEndMinute: 300, // 5:00 AM
+    },
+    limits: {
+      confirmOverMiles: 70,
+      maxMiles: 220,
     },
   },
 
@@ -299,7 +322,7 @@ export const tenant: Tenant = {
   site: {
     // GitHub Pages project site — update if a custom domain is attached later.
     domain: "https://kalekidana.github.io/dc-metro-black-car",
-    priceRange: "$95/hr",
+    priceRange: "From $75 (metered) or $95/hr",
     gaMeasurementId: null,
   },
 };

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { tenant } from "@/config/tenant";
-import { vehicle, hourlyRateText, pointToPointRateText, pointToPointRates, pricingNotes, realReviews } from "@/lib/pricing";
+import { vehicle, rates, hourlyRateText, pointToPointRateText, pointToPointRates, pricingNotes, realReviews } from "@/lib/pricing";
 import { buildMetadata } from "@/lib/seo";
 import { JsonLd, faqSchema } from "@/lib/schema";
 import { CallToAction } from "@/components/CallToAction";
@@ -175,12 +175,12 @@ export default function HomePage() {
               <div className="flex items-baseline justify-between gap-4">
                 <h3 className="font-display text-xl font-semibold">Hourly / As-Directed</h3>
                 <p className="font-display text-3xl font-semibold text-gold">
-                  ${vehicle.hourlyRate}
+                  ${rates.hourly.rate}
                   <span className="text-sm font-sans font-normal text-ivory/50">/hr</span>
                 </p>
               </div>
               <p className="mt-2 text-sm font-semibold uppercase tracking-wide text-ivory/50">
-                {vehicle.minimumHours}-hour minimum · {vehicle.name} · Up to {vehicle.capacity} passengers
+                {rates.hourly.minimumHours}-hour minimum · {vehicle.name} · Up to {vehicle.capacity} passengers
               </p>
               <p className="mt-3 text-sm text-ivory/70">{vehicle.description}</p>
             </div>

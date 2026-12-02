@@ -1,36 +1,125 @@
 /**
- * Fare math. The ONLY place fares are calculated — the website quote page
+ * Fare engine. The ONLY place fares are calculated — the website quote page
  * (and later the trip app) must use these functions. Never let an AI compute
- * a fare. Pure functions, no imports, so they run under `node --test`.
+ * a fare. Rules: docs/PROJECT_CONTEXT.md §2. Numbers: tenant.pricing.
  *
- * Rates are passed in (from tenant.pricing / tenant.fleet) rather than
- * imported, so the formula can be tested on its own.
+ * Pure functions with no imports, so `node --test` can run them directly.
+ * Rates are passed in rather than imported, so the formula is testable alone.
  */
 
-export type MeteredRates = {
-  baseFare: number;
-  perMile: number;
-  perMinute: number;
-  minimumFare: number;
+export type PricingRules = {
+  pointToPoint: {
+    baseFare: number;
+    perMinute: number;
+    /** Per-mile rate for trips of `longTripMiles` or less. */
+    perMileShort: number;
+    /** Per-mile rate for the WHOLE trip when it is over `longTripMiles`. */
+    perMileLong: number;
+    longTripMiles: number;
+    /** Time charge cap that applies only to trips over `longTripMiles`. */
+    longTripTimeCap: number;
+    /** Minimum for base + miles + time, before fees. */
+    minimumFare: number;
+  };
+  hourly: {
+    rate: number;
+    minimumHours: number;
+    includedMilesPerHour: number;
+    extraMileRate: number;
+    /** Per minute past the booked hours. */
+    overtimePerMinute: number;
+  };
+  wait: {
+    freeMinutes: number;
+    reservedWaitFee: number;
+    reservedFreeMinutes: number;
+    perMinute: number;
+    /** Share of the quoted fare (excluding wait charges) charged on a no-show or late cancellation. */
+    noShowRate: number;
+  };
+  fees: {
+    /** Flat fee on any DCA or IAD pickup or drop-off. */
+    airportFee: number;
+    earlyLateFee: number;
+    /** Early/late window, in minutes after midnight: [start, end). Default 0–300 = midnight–5 AM. */
+    earlyLateStartMinute: number;
+    earlyLateEndMinute: number;
+  };
+  limits: {
+    /** Over this many miles: "Long distance: we'll confirm", no instant booking. */
+    confirmOverMiles: number;
+    /** Over this many miles: outside the service radius, no booking. */
+    maxMiles: number;
+  };
 };
 
-export type MeteredFare = {
+export type TripStatus = "ok" | "confirm" | "outside";
+
+export type PointToPointInput = {
+  miles: number;
+  minutes: number;
+  /** DCA or IAD is the pickup or drop-off. */
+  airport?: boolean;
+  /** Rider booked the driver to wait (e.g. greet at arrivals). */
+  reservedWait?: boolean;
+  /** Pickup time as minutes after midnight (local), for the early/late fee. */
+  startMinuteOfDay?: number | null;
+  /** Minutes the driver waited past the booked pickup time (known after the trip). */
+  waitMinutes?: number;
+  /** Tolls at cost (known after the trip). */
+  tolls?: number;
+};
+
+export type PointToPointFare = {
+  kind: "pointToPoint";
+  status: TripStatus;
   miles: number;
   minutes: number;
   base: number;
+  mileRate: number;
   distanceCharge: number;
   timeCharge: number;
-  /** base + distance + time, before the minimum is applied. */
-  subtotal: number;
+  timeCapped: boolean;
+  /** base + distance + time, before the minimum. */
+  rideSubtotal: number;
   minimumApplied: boolean;
+  /** max(rideSubtotal, minimumFare). */
+  rideFare: number;
+  airportFee: number;
+  reservedWaitFee: number;
+  earlyLateFee: number;
+  tolls: number;
+  freeWaitMinutes: number;
+  billedWaitMinutes: number;
+  waitCharge: number;
   total: number;
 };
 
+export type HourlyInput = {
+  hours: number;
+  /** Total miles driven during the booking (estimate when quoting). */
+  miles?: number;
+  /** Minutes past the booked hours. */
+  overtimeMinutes?: number;
+  airport?: boolean;
+  startMinuteOfDay?: number | null;
+  tolls?: number;
+};
+
 export type HourlyFare = {
+  kind: "hourly";
   requestedHours: number;
   billedHours: number;
-  rate: number;
   minimumApplied: boolean;
+  timeCharge: number;
+  includedMiles: number;
+  extraMiles: number;
+  extraMileCharge: number;
+  overtimeMinutes: number;
+  overtimeCharge: number;
+  airportFee: number;
+  earlyLateFee: number;
+  tolls: number;
   total: number;
 };
 
@@ -39,43 +128,135 @@ export function roundCents(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
 }
 
-function assertNonNegative(name: string, n: number) {
-  if (!Number.isFinite(n) || n < 0) throw new RangeError(`${name} must be a non-negative number`);
+function nonNegative(name: string, n: number | undefined): number {
+  const v = n ?? 0;
+  if (!Number.isFinite(v) || v < 0) throw new RangeError(`${name} must be a non-negative number`);
+  return v;
 }
 
-/** Metered point-to-point fare: base + per-mile + per-minute, with a minimum fare. Excludes tolls and gratuity. */
-export function meteredFare(miles: number, minutes: number, rates: MeteredRates): MeteredFare {
-  assertNonNegative("miles", miles);
-  assertNonNegative("minutes", minutes);
-  const base = roundCents(rates.baseFare);
-  const distanceCharge = roundCents(miles * rates.perMile);
-  const timeCharge = roundCents(minutes * rates.perMinute);
-  const subtotal = roundCents(base + distanceCharge + timeCharge);
-  const minimumApplied = subtotal < rates.minimumFare;
+export function tripStatus(miles: number, rules: PricingRules): TripStatus {
+  if (miles > rules.limits.maxMiles) return "outside";
+  if (miles > rules.limits.confirmOverMiles) return "confirm";
+  return "ok";
+}
+
+export function isEarlyLate(startMinuteOfDay: number | null | undefined, rules: PricingRules): boolean {
+  if (startMinuteOfDay == null) return false;
+  const { earlyLateStartMinute: s, earlyLateEndMinute: e } = rules.fees;
+  return startMinuteOfDay >= s && startMinuteOfDay < e;
+}
+
+/** Minutes after midnight from "HH:MM" (24h, as <input type="time"> gives). */
+export function minuteOfDay(time: string): number | null {
+  const m = /^(\d{1,2}):(\d{2})/.exec(time);
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  return h < 24 && min < 60 ? h * 60 + min : null;
+}
+
+/**
+ * Point-to-point (metered):
+ * total = max(base + miles × mileRate + timeCharge, minimum)
+ *       + airport fee + reserved wait + early/late fee + tolls + wait charge
+ * Returns status "outside" over the service radius; the numbers are still
+ * computed but must not be shown as a bookable fare.
+ */
+export function pointToPointFare(input: PointToPointInput, rules: PricingRules): PointToPointFare {
+  const r = rules.pointToPoint;
+  const miles = nonNegative("miles", input.miles);
+  const minutes = nonNegative("minutes", input.minutes);
+  const waitMinutes = nonNegative("waitMinutes", input.waitMinutes);
+  const tolls = roundCents(nonNegative("tolls", input.tolls));
+
+  const long = miles > r.longTripMiles;
+  const mileRate = long ? r.perMileLong : r.perMileShort;
+  const base = roundCents(r.baseFare);
+  const distanceCharge = roundCents(miles * mileRate);
+  const rawTime = roundCents(minutes * r.perMinute);
+  const timeCapped = long && rawTime > r.longTripTimeCap;
+  const timeCharge = timeCapped ? roundCents(r.longTripTimeCap) : rawTime;
+  const rideSubtotal = roundCents(base + distanceCharge + timeCharge);
+  const minimumApplied = rideSubtotal < r.minimumFare;
+  const rideFare = minimumApplied ? roundCents(r.minimumFare) : rideSubtotal;
+
+  const airportFee = input.airport ? rules.fees.airportFee : 0;
+  const reservedWaitFee = input.reservedWait ? rules.wait.reservedWaitFee : 0;
+  const earlyLateFee = isEarlyLate(input.startMinuteOfDay, rules) ? rules.fees.earlyLateFee : 0;
+
+  const freeWaitMinutes = input.reservedWait ? rules.wait.reservedFreeMinutes : rules.wait.freeMinutes;
+  const billedWaitMinutes = Math.max(0, Math.ceil(waitMinutes) - freeWaitMinutes);
+  const waitCharge = roundCents(billedWaitMinutes * rules.wait.perMinute);
+
   return {
+    kind: "pointToPoint",
+    status: tripStatus(miles, rules),
     miles,
     minutes,
     base,
+    mileRate,
     distanceCharge,
     timeCharge,
-    subtotal,
+    timeCapped,
+    rideSubtotal,
     minimumApplied,
-    total: minimumApplied ? roundCents(rates.minimumFare) : subtotal,
+    rideFare,
+    airportFee,
+    reservedWaitFee,
+    earlyLateFee,
+    tolls,
+    freeWaitMinutes,
+    billedWaitMinutes,
+    waitCharge,
+    total: roundCents(rideFare + airportFee + reservedWaitFee + earlyLateFee + tolls + waitCharge),
   };
 }
 
-/** Hourly / as-directed fare: hours (at least the minimum) × hourly rate. Excludes tolls and gratuity. */
-export function hourlyFare(hours: number, rate: number, minimumHours: number): HourlyFare {
-  assertNonNegative("hours", hours);
-  const minimumApplied = hours < minimumHours;
-  const billedHours = minimumApplied ? minimumHours : hours;
+/**
+ * Hourly / as directed: booked hours (at least the minimum) × rate, plus
+ * $/min past the booked hours and $/mile beyond the included miles
+ * (includedMilesPerHour × billed hours). No wait charges or reserved wait —
+ * the clock is already running.
+ */
+export function hourlyFare(input: HourlyInput, rules: PricingRules): HourlyFare {
+  const h = rules.hourly;
+  const hours = nonNegative("hours", input.hours);
+  const miles = nonNegative("miles", input.miles);
+  const overtimeMinutes = Math.ceil(nonNegative("overtimeMinutes", input.overtimeMinutes));
+  const tolls = roundCents(nonNegative("tolls", input.tolls));
+
+  const minimumApplied = hours < h.minimumHours;
+  const billedHours = minimumApplied ? h.minimumHours : hours;
+  const timeCharge = roundCents(billedHours * h.rate);
+  const includedMiles = billedHours * h.includedMilesPerHour;
+  const extraMiles = Math.max(0, roundCents(miles - includedMiles));
+  const extraMileCharge = roundCents(extraMiles * h.extraMileRate);
+  const overtimeCharge = roundCents(overtimeMinutes * h.overtimePerMinute);
+  const airportFee = input.airport ? rules.fees.airportFee : 0;
+  const earlyLateFee = isEarlyLate(input.startMinuteOfDay, rules) ? rules.fees.earlyLateFee : 0;
+
   return {
+    kind: "hourly",
     requestedHours: hours,
     billedHours,
-    rate,
     minimumApplied,
-    total: roundCents(billedHours * rate),
+    timeCharge,
+    includedMiles,
+    extraMiles,
+    extraMileCharge,
+    overtimeMinutes,
+    overtimeCharge,
+    airportFee,
+    earlyLateFee,
+    tolls,
+    total: roundCents(timeCharge + extraMileCharge + overtimeCharge + airportFee + earlyLateFee + tolls),
   };
+}
+
+/** No-show / late cancellation: a share of the quoted fare, excluding wait charges (and tolls, which aren't incurred). */
+export function noShowFee(fare: PointToPointFare | HourlyFare, rules: PricingRules): number {
+  const excluded = fare.tolls + (fare.kind === "pointToPoint" ? fare.waitCharge : 0);
+  return roundCents((fare.total - excluded) * rules.wait.noShowRate);
 }
 
 /** Convert a route's raw distance/duration into the miles/minutes the fare uses. */

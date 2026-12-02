@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { tenant } from "@/config/tenant";
-import { vehicle, hourlyRateText, pointToPointRateText, pricingNotes } from "@/lib/pricing";
+import { vehicle, rates, hourlyRateText, pointToPointRateText, pricingNotes } from "@/lib/pricing";
 import { buildMetadata } from "@/lib/seo";
 import { JsonLd, serviceSchema, faqSchema } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -25,7 +25,7 @@ const FAQS = [
   },
   {
     question: "What's the minimum booking time?",
-    answer: `Hourly bookings have a ${vehicle.minimumHours}-hour minimum. Time beyond the minimum is billed at $${vehicle.hourlyRate}/hr.`,
+    answer: `Hourly bookings have a ${rates.hourly.minimumHours}-hour minimum. Time beyond the minimum is billed at $${rates.hourly.rate}/hr.`,
   },
   {
     question: "Can I make stops that weren't planned when I booked?",
@@ -88,7 +88,7 @@ export default function Page() {
             Hourly rates
           </h2>
           <p className="mt-4 max-w-2xl text-ivory/70">
-            Billed from pickup to drop-off with a {vehicle.minimumHours}-hour minimum.
+            Billed from pickup to drop-off with a {rates.hourly.minimumHours}-hour minimum.
             {pricingNotes}
           </p>
           <div className="mt-10 grid max-w-2xl gap-6">
@@ -96,7 +96,7 @@ export default function Page() {
               <div className="flex items-baseline justify-between gap-4">
                 <h3 className="font-display text-xl font-semibold">{vehicle.name}</h3>
                 <p className="font-display text-3xl font-semibold text-gold">
-                  ${vehicle.hourlyRate}
+                  ${rates.hourly.rate}
                   <span className="text-sm font-sans font-normal text-ivory/50">/hr</span>
                 </p>
               </div>
