@@ -114,6 +114,8 @@ export type Tenant = {
     vehicleTypes: {
       name: string;
       capacity: number;
+      /** License plate — required on the DFHV trip manifest and receipts. */
+      plate: string;
       description: string;
       imagePlaceholder: string;
     }[];
@@ -234,6 +236,7 @@ export const tenant: Tenant = {
       {
         name: "2024 Cadillac Lyriq",
         capacity: 4,
+        plate: "AMRYAH",
         description:
           "All-electric Cadillac Lyriq luxury SUV seating up to 4 passengers — quiet, smooth, and spacious for airport runs, business travel, and hourly charters.",
         imagePlaceholder: "/images/fleet/cadillac-lyriq-placeholder.jpg",
