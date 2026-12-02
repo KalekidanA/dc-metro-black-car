@@ -80,3 +80,16 @@ export function checkDropoff(region: Region): AreaCheck {
       return { status: "ok" };
   }
 }
+
+export type ServedAirport = "DCA" | "IAD";
+
+/**
+ * Detects DCA or Dulles (IAD) for the airport fee. Requires an airport
+ * name or code — a plain "Dulles, VA" street address (the town) is not the
+ * airport. BWI is never served as a pickup (see checkPickup).
+ */
+export function servedAirport(text: string): ServedAirport | null {
+  if (/\bDCA\b|Reagan (Washington )?National/i.test(text)) return "DCA";
+  if (/\bIAD\b|Dulles International|Washington Dulles|Dulles Airport/i.test(text)) return "IAD";
+  return null;
+}

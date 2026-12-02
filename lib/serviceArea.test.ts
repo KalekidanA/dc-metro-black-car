@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { regionFromState, regionFromText, checkPickup, checkDropoff } from "./serviceArea.ts";
+import { regionFromState, regionFromText, checkPickup, checkDropoff, servedAirport } from "./serviceArea.ts";
 
 test("regionFromState maps state codes and names", () => {
   assert.equal(regionFromState("DC"), "DC");
@@ -41,4 +41,15 @@ test("drop-offs: DC/VA ok, Maryland is 'we'll confirm', never blocked", () => {
   assert.equal(checkDropoff("VA").status, "ok");
   assert.equal(checkDropoff("MD").status, "confirm");
   assert.equal(checkDropoff("OTHER").status, "confirm");
+});
+
+
+test("servedAirport detects DCA and Dulles (IAD), not the town of Dulles or BWI", () => {
+  assert.equal(servedAirport("Ronald Reagan Washington National Airport, Arlington, VA"), "DCA");
+  assert.equal(servedAirport("DCA"), "DCA");
+  assert.equal(servedAirport("Washington Dulles International Airport (IAD), 1 Saarinen Cir, Dulles, VA 20166"), "IAD");
+  assert.equal(servedAirport("Dulles Airport"), "IAD");
+  assert.equal(servedAirport("45020 Aviation Dr, Dulles, VA 20166"), null);
+  assert.equal(servedAirport("Tysons, VA"), null);
+  assert.equal(servedAirport("BWI Airport"), null);
 });

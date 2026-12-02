@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { tenant } from "@/config/tenant";
-import { hourlyFare, pointToPointFare, routeToMilesMinutes } from "@/lib/fare";
+import { hourlyFare, minuteOfDay, pointToPointFare, routeToMilesMinutes } from "@/lib/fare";
 import { autocomplete, drivingRoute, mapsApiKey, newSessionToken, placeDetails, type Suggestion } from "@/lib/maps";
-import { checkDropoff, checkPickup, regionFromState, regionFromText, type AreaCheck } from "@/lib/serviceArea";
+import { checkDropoff, checkPickup, regionFromState, regionFromText, servedAirport, type AreaCheck } from "@/lib/serviceArea";
 import { submitLead } from "@/lib/lead";
 import { pricingNotes, rates, vehicle } from "@/lib/pricing";
 import { PhoneLink } from "./PhoneLink";
@@ -179,8 +179,10 @@ export function QuoteForm() {
   const [pickup, setPickup] = useState<Location>(EMPTY);
   const [dropoff, setDropoff] = useState<Location>(EMPTY);
   const [hours, setHours] = useState(rates.hourly.minimumHours);
+  const [hourlyMiles, setHourlyMiles] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
+  const [reservedWait, setReservedWait] = useState(false);
 
   // Route: from Google when both places are picked; manual entry when no key.
   const [routeResult, setRouteResult] = useState<{ key: string; route: Route | null } | null>(null);
@@ -193,6 +195,9 @@ export function QuoteForm() {
   const pickupCheck = areaCheck(pickup, "pickup");
   const dropoffCheck = areaCheck(dropoff, "dropoff");
   const pickupBlocked = pickupCheck?.status === "blocked";
+
+  const airport = servedAirport(pickup.text) ?? servedAirport(dropoff.text);
+  const startMinute = minuteOfDay(time);
 
   const routeKey =
     mapsApiKey && mode === "metered" && pickup.placeId && dropoff.placeId
@@ -227,17 +232,44 @@ export function QuoteForm() {
     return miles >= 0 && minutes >= 0 ? { miles, minutes } : null;
   }, [route, routeState, manualMiles, manualMinutes]);
 
+  // All fare math happens in lib/fare.ts.
   const metered =
     mode === "metered" && effectiveRoute
-      ? pointToPointFare({ miles: effectiveRoute.miles, minutes: effectiveRoute.minutes }, tenant.pricing)
+      ? pointToPointFare(
+          {
+            miles: effectiveRoute.miles,
+            minutes: effectiveRoute.minutes,
+            airport: Boolean(airport),
+            reservedWait,
+            startMinuteOfDay: startMinute,
+          },
+          tenant.pricing,
+        )
       : null;
-  const hourly = mode === "hourly" ? hourlyFare({ hours }, tenant.pricing) : null;
-  const estimate = metered?.total ?? hourly?.total ?? null;
+  const estMiles = parseFloat(hourlyMiles);
+  const hourly =
+    mode === "hourly"
+      ? hourlyFare(
+          {
+            hours,
+            miles: estMiles >= 0 ? estMiles : 0,
+            airport: Boolean(airport),
+            startMinuteOfDay: startMinute,
+          },
+          tenant.pricing,
+        )
+      : null;
+
+  const tripStatus = metered?.status ?? "ok";
+  const outside = tripStatus === "outside";
+  const longDistance = tripStatus === "confirm";
+  const estimate = outside ? null : (metered?.total ?? hourly?.total ?? null);
   const needsManualRoute = mode === "metered" && (!mapsApiKey || routeState === "error");
+  const canRequest = !pickupBlocked && !outside;
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (pickupBlocked) return;
+    if (!canRequest) return;
     const f = Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string, string>;
     if (!pickup.text.trim() || (mode === "metered" && !dropoff.text.trim()) || !f.name || !f.phone || !date || !time) {
       setStatus("error");
@@ -246,19 +278,28 @@ export function QuoteForm() {
     }
     setStatus("submitting");
     setError(null);
+    const fees = [
+      airport ? `airport ${money((metered ?? hourly)!.airportFee)} (${airport})` : "",
+      metered?.reservedWaitFee ? `reserved wait ${money(metered.reservedWaitFee)}` : "",
+      (metered ?? hourly)?.earlyLateFee ? `early/late ${money((metered ?? hourly)!.earlyLateFee)}` : "",
+    ].filter(Boolean);
     try {
       const how = await submitLead(`Ride request — ${f.name} (${date} ${time})`, [
-        ["Service", mode === "metered" ? "Metered point-to-point" : `Hourly / as directed (${hours} h requested)`],
+        ["Service", mode === "metered" ? "Metered point-to-point" : `Hourly / as directed (${hours} h booked)`],
+        ["Long distance", longDistance ? `Over ${rates.limits.confirmOverMiles} miles — confirm before booking` : ""],
         ["Pickup", pickup.text],
         ["Drop-off", dropoff.text || (mode === "hourly" ? "As directed" : "")],
         ["Drop-off note", dropoffCheck?.status === "confirm" ? "Outside DC/VA — confirm availability" : ""],
         ["Date", date],
         ["Time", time],
+        ["Reserved wait", metered && reservedWait ? `Yes (driver waits up to ${rates.wait.reservedFreeMinutes} min)` : ""],
         ["Passengers", f.passengers],
         [
           "Estimated route",
           metered ? `${metered.miles} mi, ${metered.minutes} min${route ? " (Google Maps)" : " (entered by rider)"}` : "",
         ],
+        ["Estimated miles", hourly && estMiles >= 0 ? `${estMiles} mi (rider estimate)` : ""],
+        ["Fees", fees.join(", ")],
         ["Estimated fare", estimate !== null ? `${money(estimate)} (estimate; tolls at cost, gratuity optional)` : ""],
         ["Name", f.name],
         ["Phone", f.phone],
@@ -289,6 +330,13 @@ export function QuoteForm() {
       </div>
     );
   }
+
+  const row = (label: string, value: number, tone = "") => (
+    <div className={`flex justify-between gap-4 ${tone}`}>
+      <dt>{label}</dt>
+      <dd className="tabular-nums">{money(value)}</dd>
+    </div>
+  );
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
@@ -340,23 +388,77 @@ export function QuoteForm() {
           <AreaNotice check={dropoffCheck} />
         </div>
 
-        {mode === "hourly" && (
+        <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="quote-hours" className={labelClass}>
-              Hours *
+            <label htmlFor="quote-date" className={labelClass}>
+              Pickup date *
             </label>
-            <select
-              id="quote-hours"
-              value={hours}
-              onChange={(e) => setHours(Number(e.target.value))}
-              className={`mt-1.5 ${inputClass}`}
-            >
-              {HOUR_OPTIONS.map((h) => (
-                <option key={h} value={h}>
-                  {h} hours
-                </option>
-              ))}
-            </select>
+            <input id="quote-date" type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={`mt-1.5 ${inputClass}`} />
+          </div>
+          <div>
+            <label htmlFor="quote-time" className={labelClass}>
+              Pickup time *
+            </label>
+            <input id="quote-time" type="time" required value={time} onChange={(e) => setTime(e.target.value)} className={`mt-1.5 ${inputClass}`} />
+          </div>
+        </div>
+
+        {mode === "metered" && (
+          <label htmlFor="quote-reserved-wait" className="flex cursor-pointer items-start gap-3 rounded-sm border border-black/15 bg-white p-4">
+            <input
+              id="quote-reserved-wait"
+              type="checkbox"
+              checked={reservedWait}
+              onChange={(e) => setReservedWait(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-gold"
+            />
+            <span>
+              <span className="block text-sm font-semibold text-black">
+                Reserve wait (+{money(rates.wait.reservedWaitFee)}, driver waits up to {rates.wait.reservedFreeMinutes} min)
+              </span>
+              <span className="mt-0.5 block text-xs text-black/55">
+                Ideal for airport arrivals and meet-and-greet. Without it, pickups include {rates.wait.freeMinutes} free minutes; after
+                the free minutes, waiting is {money(rates.wait.perMinute)}/min.
+              </span>
+            </span>
+          </label>
+        )}
+
+        {mode === "hourly" && (
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="quote-hours" className={labelClass}>
+                Hours *
+              </label>
+              <select
+                id="quote-hours"
+                value={hours}
+                onChange={(e) => setHours(Number(e.target.value))}
+                className={`mt-1.5 ${inputClass}`}
+              >
+                {HOUR_OPTIONS.map((h) => (
+                  <option key={h} value={h}>
+                    {h} hours
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="quote-hourly-miles" className={labelClass}>
+                Est. total miles
+              </label>
+              <input
+                id="quote-hourly-miles"
+                type="number"
+                inputMode="decimal"
+                min={0}
+                step="1"
+                placeholder={`${hours * rates.hourly.includedMilesPerHour} included`}
+                value={hourlyMiles}
+                onChange={(e) => setHourlyMiles(e.target.value)}
+                className={`mt-1.5 ${inputClass}`}
+              />
+            </div>
           </div>
         )}
 
@@ -406,84 +508,96 @@ export function QuoteForm() {
       {/* Estimate */}
       {!pickupBlocked && (
         <div className="rounded-sm border border-white/10 bg-black p-6 text-ivory" aria-live="polite">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Estimated fare</p>
-          {routeState === "loading" ? (
-            <p className="mt-2 text-sm text-ivory/70">Calculating route…</p>
-          ) : estimate === null ? (
-            <p className="mt-2 text-sm text-ivory/70">
-              {mode === "metered" ? "Enter pickup and drop-off to see an estimate." : ""}
-            </p>
+          {outside ? (
+            <>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Outside our service radius</p>
+              <p className="mt-2 text-sm text-ivory/75">
+                This trip is over {rates.limits.maxMiles} miles, which is beyond what we can serve in our all-electric{" "}
+                {vehicle.name}. We&apos;re not able to book it.
+              </p>
+            </>
           ) : (
             <>
-              <p className="font-display mt-1 text-4xl font-semibold">{money(estimate)}</p>
-              <dl className="mt-4 space-y-1 text-sm text-ivory/75">
-                {metered && (
-                  <>
-                    <div className="flex justify-between gap-4">
-                      <dt>Base fare</dt>
-                      <dd>{money(metered.base)}</dd>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                      <dt>
-                        {metered.miles} mi × {money(metered.mileRate)}
-                      </dt>
-                      <dd>{money(metered.distanceCharge)}</dd>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                      <dt>
-                        {metered.minutes} min × {money(tenant.pricing.pointToPoint.perMinute)}
-                      </dt>
-                      <dd>{money(metered.timeCharge)}</dd>
-                    </div>
-                    {metered.minimumApplied && (
-                      <div className="flex justify-between gap-4 text-gold">
-                        <dt>Minimum fare applies</dt>
-                        <dd>{money(tenant.pricing.pointToPoint.minimumFare)}</dd>
-                      </div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Estimated fare</p>
+              {routeState === "loading" ? (
+                <p className="mt-2 text-sm text-ivory/70">Calculating route…</p>
+              ) : estimate === null ? (
+                <p className="mt-2 text-sm text-ivory/70">Enter pickup and drop-off to see an estimate.</p>
+              ) : (
+                <>
+                  <p className="font-display mt-1 text-4xl font-semibold">{money(estimate)}</p>
+                  {longDistance && (
+                    <p role="status" className="mt-2 rounded-sm border border-gold/40 bg-gold/10 px-3 py-2 text-sm text-ivory">
+                      Long distance: we&apos;ll confirm. Trips over {rates.limits.confirmOverMiles} miles aren&apos;t booked
+                      instantly — send your request and we&apos;ll confirm availability and the fare.
+                    </p>
+                  )}
+                  <dl className="mt-4 space-y-1 text-sm text-ivory/75">
+                    {metered && (
+                      <>
+                        <p className="pb-1 text-xs font-semibold uppercase tracking-wide text-ivory/50">
+                          Distance &amp; time
+                        </p>
+                        {row("Base fare", metered.base)}
+                        {row(`${metered.miles} mi × ${money(metered.mileRate)}`, metered.distanceCharge)}
+                        {row(
+                          `${metered.minutes} min × ${money(rates.pointToPoint.perMinute)}${metered.timeCapped ? " (capped)" : ""}`,
+                          metered.timeCharge,
+                        )}
+                        {metered.minimumApplied &&
+                          row(`Minimum fare (${money(rates.pointToPoint.minimumFare)})`, metered.rideFare, "text-gold")}
+                        {metered.airportFee > 0 && row(`Airport fee (${airport})`, metered.airportFee)}
+                        {metered.reservedWaitFee > 0 && row("Reserved wait", metered.reservedWaitFee)}
+                        {metered.earlyLateFee > 0 && row("Early/late fee (midnight–5 AM)", metered.earlyLateFee)}
+                      </>
                     )}
-                  </>
-                )}
-                {hourly && (
-                  <div className="flex justify-between gap-4">
-                    <dt>
-                      {hourly.billedHours} h × {money(rates.hourly.rate)}
-                      {hourly.minimumApplied ? ` (${rates.hourly.minimumHours}-hr minimum)` : ""}
-                    </dt>
-                    <dd>{money(hourly.total)}</dd>
-                  </div>
-                )}
-              </dl>
-              <p className="mt-4 border-t border-white/10 pt-3 text-xs text-ivory/60">
-                {mode === "metered"
-                  ? "Estimated fare. Final fare is metered on actual miles and minutes; tolls at cost; gratuity optional."
-                  : `Estimated fare. Final fare is billed on actual time (${rates.hourly.minimumHours}-hour minimum); tolls at cost; gratuity optional.`}
-              </p>
+                    {hourly && (
+                      <>
+                        {row(
+                          `${hourly.billedHours} h × ${money(rates.hourly.rate)}${
+                            hourly.minimumApplied ? ` (${rates.hourly.minimumHours}-hr minimum)` : ""
+                          }`,
+                          hourly.timeCharge,
+                        )}
+                        {hourly.extraMiles > 0 &&
+                          row(
+                            `${hourly.extraMiles} extra mi × ${money(rates.hourly.extraMileRate)} (${hourly.includedMiles} included)`,
+                            hourly.extraMileCharge,
+                          )}
+                        {hourly.airportFee > 0 && row(`Airport fee (${airport})`, hourly.airportFee)}
+                        {hourly.earlyLateFee > 0 && row("Early/late fee (midnight–5 AM)", hourly.earlyLateFee)}
+                      </>
+                    )}
+                    <div className="mt-2 flex justify-between gap-4 border-t border-white/10 pt-2 font-semibold text-ivory">
+                      <dt>Total</dt>
+                      <dd className="tabular-nums">{money(estimate)}</dd>
+                    </div>
+                  </dl>
+                  <p className="mt-4 border-t border-white/10 pt-3 text-xs text-ivory/60">
+                    {mode === "metered"
+                      ? "Estimated fare. Final fare is metered on actual miles and minutes; tolls at cost; gratuity optional."
+                      : `Estimated fare. Hourly bookings are billed for the hours booked; time past them is ${money(
+                          rates.hourly.overtimePerMinute,
+                        )}/min and miles beyond ${hourly?.includedMiles ?? 0} are ${money(
+                          rates.hourly.extraMileRate,
+                        )} each; tolls at cost; gratuity optional.`}
+                  </p>
+                </>
+              )}
             </>
           )}
         </div>
       )}
 
-      {pickupBlocked ? (
+      {!canRequest ? (
         <p className="text-sm text-black/70">
           Questions? Call <PhoneLink className="font-semibold text-gold underline">{tenant.phone.display}</PhoneLink>.
         </p>
       ) : (
         <fieldset className="space-y-5">
-          <legend className="font-display text-xl font-semibold text-black">Request this ride</legend>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="quote-date" className={labelClass}>
-                Date *
-              </label>
-              <input id="quote-date" type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={`mt-1.5 ${inputClass}`} />
-            </div>
-            <div>
-              <label htmlFor="quote-time" className={labelClass}>
-                Time *
-              </label>
-              <input id="quote-time" type="time" required value={time} onChange={(e) => setTime(e.target.value)} className={`mt-1.5 ${inputClass}`} />
-            </div>
-          </div>
+          <legend className="font-display text-xl font-semibold text-black">
+            {longDistance ? "Request a long-distance quote" : "Request this ride"}
+          </legend>
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="quote-name" className={labelClass}>
@@ -542,10 +656,11 @@ export function QuoteForm() {
             disabled={status === "submitting"}
             className="w-full rounded-sm bg-gold px-8 py-4 text-sm font-semibold uppercase tracking-wide text-black transition hover:bg-gold-light disabled:opacity-60 sm:w-auto"
           >
-            {status === "submitting" ? "Sending…" : "Request this ride"}
+            {status === "submitting" ? "Sending…" : longDistance ? "Request confirmation" : "Request this ride"}
           </button>
           <p className="text-xs text-black/50">
-            {pricingNotes} We&apos;ll reply to confirm before your trip.
+            {pricingNotes} We&apos;ll reply to confirm before your trip. A no-show, or a cancellation after the driver has waited the{" "}
+            {rates.wait.freeMinutes} free minutes, is charged {Math.round(rates.wait.noShowRate * 100)}% of the quoted fare.
           </p>
         </fieldset>
       )}
