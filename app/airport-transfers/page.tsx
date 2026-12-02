@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { tenant } from "@/config/tenant";
+import { money, pointToPointRateText, waitText } from "@/lib/pricing";
 import { buildMetadata } from "@/lib/seo";
 import { JsonLd, serviceSchema, faqSchema } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -15,11 +16,15 @@ const PATH = "/airport-transfers";
 export const metadata: Metadata = buildMetadata({
   title: "DC Airport Transfers — DCA & Dulles (IAD) Black Car Service",
   description:
-    "Black car airport transfers in Washington, DC and Northern Virginia. Flight-tracked pickups at Reagan National (DCA) and Dulles (IAD) with meet-and-greet service and transparent metered rates.",
+    "Black car airport transfers in Washington, DC and Northern Virginia. Flight-tracked pickups at Reagan National (DCA) and Dulles (IAD) with meet-and-greet service and metered rates.",
   path: PATH,
 });
 
 const AIRPORT_FAQS = [
+  {
+    question: "How much is an airport transfer?",
+    answer: `Airport transfers are metered by distance and time — ${pointToPointRateText} — plus a ${money(tenant.pricing.fees.airportFee)} airport fee. There are no flat fares. ${waitText} Use the fare estimator for a quote on your exact route.`,
+  },
   {
     question: "Do you track my flight?",
     answer:

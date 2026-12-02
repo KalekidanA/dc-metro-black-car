@@ -91,6 +91,30 @@ export function serviceSchema(opts: {
       telephone: tenant.phone.number,
     },
     areaServed,
+    // Time-and-distance / hourly pricing, never a flat fare.
+    offers: [
+      {
+        "@type": "Offer",
+        name: "Metered point-to-point",
+        priceCurrency: "USD",
+        priceSpecification: {
+          "@type": "PriceSpecification",
+          minPrice: tenant.pricing.pointToPoint.minimumFare,
+          priceCurrency: "USD",
+        },
+      },
+      {
+        "@type": "Offer",
+        name: "Hourly / as directed",
+        priceCurrency: "USD",
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: tenant.pricing.hourly.rate,
+          priceCurrency: "USD",
+          unitCode: "HUR",
+        },
+      },
+    ],
   };
 }
 

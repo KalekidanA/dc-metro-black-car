@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { tenant } from "@/config/tenant";
-import { vehicle, rates, hourlyRateText, pointToPointRateText, pointToPointRates, pricingNotes, realReviews } from "@/lib/pricing";
+import { vehicle, rates, hourlyRateText, hourlyDetailText, pointToPointRateText, pointToPointRates, longTripText, feesText, waitText, pricingNotes, realReviews } from "@/lib/pricing";
 import { buildMetadata } from "@/lib/seo";
 import { JsonLd, faqSchema } from "@/lib/schema";
 import { CallToAction } from "@/components/CallToAction";
@@ -63,7 +63,7 @@ const HOME_FAQS = [
   },
   {
     question: "How much does it cost?",
-    answer: `Point-to-point trips, including airport transfers, are metered: ${pointToPointRateText}. There are no flat fares on direct trips. Hourly / as-directed service in our ${vehicle.name} (up to ${vehicle.capacity} passengers) is ${hourlyRateText}. ${pricingNotes}`,
+    answer: `Point-to-point trips, including airport transfers, are metered: ${pointToPointRateText}. There are no flat fares on direct trips. Hourly / as-directed service in our ${vehicle.name} (up to ${vehicle.capacity} passengers) is ${hourlyRateText}. ${feesText} ${pricingNotes}`,
   },
   {
     question: "How do I book?",
@@ -170,6 +170,7 @@ export default function HomePage() {
                   </div>
                 ))}
               </dl>
+              <p className="mt-4 text-xs text-ivory/50">{longTripText}</p>
             </div>
             <div className="rounded-sm border border-white/10 bg-charcoal p-8">
               <div className="flex items-baseline justify-between gap-4">
@@ -182,10 +183,14 @@ export default function HomePage() {
               <p className="mt-2 text-sm font-semibold uppercase tracking-wide text-ivory/50">
                 {rates.hourly.minimumHours}-hour minimum · {vehicle.name} · Up to {vehicle.capacity} passengers
               </p>
-              <p className="mt-3 text-sm text-ivory/70">{vehicle.description}</p>
+              <p className="mt-3 text-sm text-ivory/70">{hourlyDetailText}</p>
             </div>
           </div>
-          <p className="mt-6 text-sm text-ivory/60">
+          <ul className="mt-6 space-y-1 text-sm text-ivory/60">
+            <li>{feesText}</li>
+            <li>{waitText}</li>
+          </ul>
+          <p className="mt-3 text-sm text-ivory/60">
             {pricingNotes}{" "}
             <Link href="/quote" className="font-semibold text-gold hover:underline">
               Get a fare estimate &rarr;

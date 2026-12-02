@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { tenant } from "@/config/tenant";
-import { vehicle, hourlyRateText, pointToPointRateText, pricingNotes } from "@/lib/pricing";
+import { vehicle, rates, money, hourlyRateText, hourlyDetailText, pointToPointRateText, longTripText, feesText, waitText, pricingNotes } from "@/lib/pricing";
 import { buildMetadata } from "@/lib/seo";
 import { JsonLd, faqSchema } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -22,12 +22,28 @@ const FAQ_GROUPS: { heading: string; items: FAQItem[] }[] = [
     items: [
       {
         question: "How is pricing structured?",
-        answer: `Point-to-point trips, including airport transfers, are metered at ${pointToPointRateText}. We don't offer flat fares on direct trips. Hourly / as-directed service in our ${vehicle.name} (up to ${vehicle.capacity} passengers) is ${hourlyRateText}. ${pricingNotes} Use our online fare estimator or call for an estimate before your trip.`,
+        answer: `Point-to-point trips, including airport transfers, are metered at ${pointToPointRateText}. We don't offer flat fares on direct trips. Hourly / as-directed service in our ${vehicle.name} (up to ${vehicle.capacity} passengers) is ${hourlyRateText}. ${hourlyDetailText} ${longTripText} ${pricingNotes} Use our online fare estimator or call for an estimate before your trip.`,
+      },
+      {
+        question: "Are there any extra fees?",
+        answer: `${feesText} Tolls are billed at cost and gratuity is optional. There are no flat fares and no surge pricing.`,
+      },
+      {
+        question: "How does wait time work?",
+        answer: `${waitText} Wait time applies to point-to-point trips only — on hourly bookings the clock is already running.`,
+      },
+      {
+        question: "What happens if I don't show up or cancel late?",
+        answer: `A no-show, or a cancellation after the driver has waited the ${rates.wait.freeMinutes} free minutes, is charged ${Math.round(rates.wait.noShowRate * 100)}% of the quoted fare (wait charges excluded). Cancelling before your driver arrives is free.`,
+      },
+      {
+        question: "How far will you drive?",
+        answer: `Pickups are in DC and Virginia. ${longTripText} Trips over ${rates.limits.maxMiles} miles are outside our service radius.`,
       },
       {
         question: "Do prices change based on demand or time of day?",
         answer:
-          "No surge pricing. Our metered and hourly rates are the same regardless of demand, weather, or time of day.",
+          `No surge pricing. Our metered and hourly rates are the same regardless of demand or weather. The only time-based fee is the ${money(rates.fees.earlyLateFee)} early/late fee for trips starting between midnight and 5 AM.`,
       },
       {
         question: "How far in advance do I need to book?",

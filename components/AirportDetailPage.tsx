@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { tenant } from "@/config/tenant";
+import { pointToPointRateText, waitText } from "@/lib/pricing";
 import { JsonLd, serviceSchema, faqSchema } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageHero } from "@/components/PageHero";
@@ -122,6 +123,9 @@ export function AirportDetailPage({ data }: { data: AirportDetailData }) {
           </h2>
           <p className="mt-4 text-ivory/70">
             Reserve ahead to secure your pickup time, or call about same-day pickups.
+          </p>
+          <p className="mt-3 text-sm text-ivory/60">
+            Metered: {pointToPointRateText}, plus a ${tenant.pricing.fees.airportFee} airport fee. {waitText}
           </p>
           <CallToAction className="mt-8" align="center" />
           <p className="mt-6 text-sm text-ivory/70">
